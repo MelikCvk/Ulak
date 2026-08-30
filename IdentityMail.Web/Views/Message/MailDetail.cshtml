@@ -1,0 +1,71 @@
+﻿@model IdentityMail.Web.Entities.UserMessage
+@{
+    ViewData["Title"] = "Mail Detayı";
+    var senderInitial = Model.Sender.FirstName?.Substring(0, 1).ToUpper() ?? "?";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<a asp-action="Index" class="mail-back-link">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Gelen Kutusuna Dön
+</a>
+
+<!-- Mail Başlığı -->
+<div class="mail-detail-header">
+    <div class="mail-detail-title-row">
+        <h1>@Model.Subject</h1>
+        @if (Model.IsImportant)
+        {
+            <span class="mail-badge-important">
+                <span class="material-symbols-outlined">label_important</span>
+                ÖNEMLİ
+            </span>
+        }
+    </div>
+
+    <div class="mail-detail-meta">
+        <div class="mail-sender-block">
+            <div class="mail-sender-avatar">@senderInitial</div>
+            <div>
+                <div class="mail-sender-name">@Model.Sender.FirstName @Model.Sender.LastName</div>
+                <div class="mail-sender-email">@Model.Sender.Email</div>
+            </div>
+        </div>
+        <div class="mail-detail-date">
+            @Model.SendDate.ToString("dd MMMM yyyy")<br />
+            @Model.SendDate.ToString("HH:mm")
+        </div>
+    </div>
+</div>
+
+<!-- İşlem Çubuğu -->
+<div class="mail-action-bar">
+    <a asp-action="Index" class="btn btn-secondary">
+        <span class="material-symbols-outlined">delete</span>Sil
+    </a>
+
+    @if (ViewBag.AlreadyReported == true)
+    {
+        <button type="button" class="btn btn-secondary" disabled>
+            <span class="material-symbols-outlined">check_circle</span>Şikayet Edildi
+        </button>
+    }
+    else
+    {
+        <form asp-action="ReportMessage" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <button type="submit" class="btn btn-report"
+                    onclick="return confirm('Bu mesajı şikayet etmek istediğinize emin misiniz?');">
+                <span class="material-symbols-outlined">gavel</span>Şikayet Et
+            </button>
+        </form>
+    }
+</div>
+
+<!-- Mail Gövdesi -->
+<div class="mail-detail-body">
+    <div class="mail-body-content">@Model.Body</div>
+</div>

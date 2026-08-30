@@ -1,0 +1,77 @@
+﻿@model List<UserRoleManageViewModel>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-people text-danger me-2"></i> Kullanıcı ve Rol Yönetimi</h4>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>E-posta</th>
+                    <th>Mevcut Rol</th>
+                    <th>Durum</th>
+                    <th>Rol Değiştir</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>
+                            @foreach (var role in user.Roles)
+                            {
+                                <span class="badge @(role == "Admin" ? "bg-danger" : "bg-primary")">@role</span>
+                            }
+                        </td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger">Pasif</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="AssignRole" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="userId" value="@user.UserId" />
+                                <select name="roleName" class="form-select form-select-sm rounded-3" style="width: 110px;">
+                                    @foreach (var r in user.AllRoles)
+                                    {
+                                        <option value="@r" selected="@(user.Roles.Contains(r))">@r</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Kaydet</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="ToggleUserStatus" asp-route-userId="@user.UserId" method="post" class="d-inline">
+                                @if (user.IsActive)
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hesabı Pasifleştir">
+                                        <i class="bi bi-person-x"></i> Pasif Yap
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Hesabı Aktifleştir">
+                                        <i class="bi bi-person-check"></i> Aktif Et
+                                    </button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

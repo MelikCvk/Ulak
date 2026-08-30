@@ -1,0 +1,50 @@
+﻿@model LoginViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-lg rounded-4 p-4 bg-white">
+            <div class="text-center mb-4">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 54px; height: 54px;">
+                    <i class="bi bi-envelope-check-fill fs-3"></i>
+                </div>
+                <h4 class="fw-bold">NovaPro Mail</h4>
+                <p class="text-muted small">Hesabınıza erişmek için bilgilerinizi giriniz.</p>
+            </div>
+
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Email" class="form-control rounded-3" placeholder="name@example.com" />
+                    <label asp-for="Email">E-posta Adresi</label>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Password" class="form-control rounded-3" placeholder="Şifre" />
+                    <label asp-for="Password">Şifre</label>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small text-muted">Beni Hatırla</label>
+                    </div>
+                    <a asp-action="ForgotPassword" class="small text-primary text-decoration-none">Şifremi Unuttum?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-bold shadow-sm">Giriş Yap</button>
+            </form>
+
+            <div class="text-center mt-4 border-top pt-3">
+                <span class="small text-muted">Hesabınız yok mu?</span>
+                <a asp-action="Register" class="small fw-bold text-primary text-decoration-none ms-1">Hemen Kaydolun</a>
+            </div>
+        </div>
+    </div>
+</div>

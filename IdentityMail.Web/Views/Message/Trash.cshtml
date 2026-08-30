@@ -1,0 +1,50 @@
+﻿@model List<IdentityMail.Web.Entities.UserMessage>
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+}
+
+<div class="page-header">
+    <h2>Çöp Kutusu</h2>
+    <p>Silinen mesajlarınız burada listelenir.</p>
+</div>
+
+<div class="table-panel">
+    @if (Model != null && Model.Any())
+    {
+        <table class="mail-table">
+            <thead>
+                <tr>
+                    <th>Gönderen</th>
+                    <th>Konu</th>
+                    <th class="mail-date">Tarih</th>
+                    <th class="actions-cell">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <span class="sender-name">@item.Sender.FirstName @item.Sender.LastName</span>
+                            <span class="sender-email">@item.Sender.Email</span>
+                        </td>
+                        <td>@item.Subject</td>
+                        <td class="mail-date">@item.SendDate.ToString("dd MMM, HH:mm")</td>
+                        <td class="actions-cell">
+                            <a asp-action="RestoreFromTrash" asp-route-id="@item.Id" class="icon-btn icon-btn-active" title="Geri Yükle">
+                                <span class="material-symbols-outlined">restore_from_trash</span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">
+            <span class="material-symbols-outlined">delete</span>
+            <p>Çöp kutusu boş.</p>
+        </div>
+    }
+</div>

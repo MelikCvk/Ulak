@@ -1,0 +1,148 @@
+﻿@model IdentityMail.Web.Models.PagedResult<IdentityMail.Web.Entities.UserMessage>
+@{
+    ViewData["Title"] = "Gelen Kutusu";
+    var filter = ViewBag.Filter as IdentityMail.Web.DTOs.UserMessageDtos.MessageFilterDto;
+    var categories = ViewBag.Categories as List<IdentityMail.Web.Entities.Category>;
+}
+
+<div class="page-header">
+    <h2>Gelen Kutusu</h2>
+    <p>Merhaba, @ViewBag.fullName — gelen kutunuzda @Model.TotalCount mesaj var.</p>
+</div>
+
+<!-- FİLTRE ÇUBUĞU -->
+<form method="get" asp-action="Index" class="filter-bar">
+    <span class="filter-label">Filtrele:</span>
+
+    <input type="text" name="SenderName" value="@filter?.SenderName" placeholder="Gönderen adı" />
+    <input type="text" name="Subject" value="@filter?.Subject" placeholder="Konu" />
+    <input type="date" name="DateFrom" value="@(filter?.DateFrom?.ToString("yyyy-MM-dd"))" />
+    <input type="date" name="DateTo" value="@(filter?.DateTo?.ToString("yyyy-MM-dd"))" />
+
+    <select name="CategoryId">
+        <option value="">Tüm Kategoriler</option>
+        @if (categories != null)
+        {
+            foreach (var cat in categories)
+            {
+                <option value="@cat.Id" selected="@(filter?.CategoryId == cat.Id)">@cat.Name</option>
+            }
+        }
+    </select>
+
+    <select name="SortOrder">
+        <option value="desc" selected="@(filter?.SortOrder != "asc")">Yeni → Eski</option>
+        <option value="asc" selected="@(filter?.SortOrder == "asc")">Eski → Yeni</option>
+    </select>
+
+    <label class="filter-check">
+        <input type="checkbox" name="IsRead" value="true" checked="@(filter?.IsRead == true)" />
+        Sadece Okunanlar
+    </label>
+
+    <label class="filter-check">
+        <input type="checkbox" name="IsImportant" value="true" checked="@(filter?.IsImportant == true)" />
+        Sadece Önemliler
+    </label>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+
+<!-- MESAJ TABLOSU -->
+<div class="table-panel">
+    @if (Model.Items.Any())
+    {
+        <table class="mail-table">
+            <thead>
+                <tr>
+                    <th class="status-cell"></th>
+                    <th>Gönderen</th>
+                    <th>Konu</th>
+                    <th>Kategori</th>
+                    <th class="mail-date">Tarih</th>
+                    <th class="actions-cell">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr class="@(!item.IsRead ? "mail-row-unread" : "")"
+                        onclick="window.location='@Url.Action("MailDetail", new { id = item.Id })'">
+                        <td class="status-cell">
+                            @if (item.IsImportant)
+                            {
+                                <span class="material-symbols-outlined status-icon important">label_important</span>
+                            }
+                            else if (!item.IsRead)
+                            {
+                                <span class="unread-dot"></span>
+                            }
+                            else
+                            {
+                                <span class="material-symbols-outlined status-icon">drafts</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="sender-name">@item.Sender.FirstName @item.Sender.LastName</span>
+                            <span class="sender-email">@item.Sender.Email</span>
+                        </td>
+                        <td>@item.Subject</td>
+                        <td>
+                            <span class="category-badge">@(item.Category?.Name ?? "Kategorisiz")</span>
+                        </td>
+                        <td class="mail-date">@item.SendDate.ToString("dd MMM, HH:mm")</td>
+                        <td class="actions-cell" onclick="event.stopPropagation();">
+                            <a asp-action="MailDetail" asp-route-id="@item.Id" class="icon-btn" title="Görüntüle">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </a>
+                            <a asp-action="ToggleImportant" asp-route-id="@item.Id"
+                               class="icon-btn @(item.IsImportant ? "icon-btn-active" : "")"
+                               title="@(item.IsImportant ? "Önemlilerden Çıkar" : "Önemli İşaretle")">
+                                <span class="material-symbols-outlined">star</span>
+                            </a>
+                            <a asp-action="MoveToTrash" asp-route-id="@item.Id" class="icon-btn icon-btn-danger" title="Sil">
+                                <span class="material-symbols-outlined">delete</span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- SAYFALAMA -->
+        <div class="pagination-bar">
+            <span class="pagination-info">
+                Toplam @Model.TotalCount mesajdan @(((Model.PageNumber - 1) * Model.PageSize) + 1)-@(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalCount)) arası gösteriliyor
+            </span>
+            <div class="pagination-controls">
+                @for (int p = 1; p <= Model.TotalPages; p++)
+                {
+                    <a asp-action="Index"
+                       asp-route-SenderName="@filter?.SenderName"
+                       asp-route-Subject="@filter?.Subject"
+                       asp-route-DateFrom="@(filter?.DateFrom?.ToString("yyyy-MM-dd"))"
+                       asp-route-DateTo="@(filter?.DateTo?.ToString("yyyy-MM-dd"))"
+                       asp-route-CategoryId="@filter?.CategoryId"
+                       asp-route-IsRead="@filter?.IsRead"
+                       asp-route-IsImportant="@filter?.IsImportant"
+                       asp-route-SortOrder="@filter?.SortOrder"
+                       asp-route-Page="@p"
+                       asp-route-PageSize="@Model.PageSize"
+                       class="page-btn @(p == Model.PageNumber ? "active" : "")">
+                        @p
+                    </a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <span class="material-symbols-outlined">inbox</span>
+            <p>Bu filtrelerle eşleşen mesaj bulunamadı.</p>
+        </div>
+    }
+</div>

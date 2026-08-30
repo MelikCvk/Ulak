@@ -1,0 +1,50 @@
+﻿@model ProfileEditViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Profil Ayarları";
+}
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-person-gear text-primary me-2"></i> Profil Bilgilerini Güncelle</h4>
+
+    <form asp-action="Index" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+            {
+                <img src="@Model.CurrentImageUrl" alt="Avatar" class="rounded-circle border" style="width: 80px; height: 80px; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-2" style="width: 80px; height: 80px;">
+                    @(Model.FirstName.FirstOrDefault())
+                </div>
+            }
+            <div>
+                <label asp-for="ProfileImage" class="form-label small fw-bold">Yeni Profil Fotoğrafı Yükle</label>
+                <input asp-for="ProfileImage" type="file" class="form-control form-control-sm rounded-3" accept="image/*" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label small fw-bold">Ad</label>
+                <input asp-for="FirstName" class="form-control rounded-3" />
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LastName" class="form-label small fw-bold">Soyad</label>
+                <input asp-for="LastName" class="form-control rounded-3" />
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label small fw-bold">E-posta Adresi (Değiştirilemez)</label>
+            <input value="@Model.Email" class="form-control rounded-3 bg-light" readonly />
+        </div>
+
+        <button type="submit" class="btn btn-primary px-5 rounded-3 fw-bold shadow-sm">Kaydet</button>
+    </form>
+</div>

@@ -1,0 +1,28 @@
+﻿@model IdentityMail.Web.DTOs.CategoryDtos.CategoryDto
+@{
+    ViewData["Title"] = "Yeni Kategori";
+}
+
+<div class="page-header">
+    <h2>Yeni Kategori</h2>
+    <p>Mesajlarınızı sınıflandırmak için yeni bir kategori oluşturun.</p>
+</div>
+
+<div class="compose-panel" style="max-width:480px;">
+    <form method="post" asp-action="Create">
+        <div asp-validation-summary="All"></div>
+
+        <div class="compose-field">
+            <label asp-for="Name">Kategori Adı</label>
+            <input type="text" asp-for="Name" class="form-control" required placeholder="örn. Faturalar" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="compose-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">check</span>Kaydet
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </div>
+    </form>
+</div>

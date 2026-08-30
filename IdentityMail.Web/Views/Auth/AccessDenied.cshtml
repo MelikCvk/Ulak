@@ -1,0 +1,11 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+<div class="text-center py-5">
+    <i class="bi bi-shield-slash-fill text-danger" style="font-size: 4rem;"></i>
+    <h3 class="fw-bold mt-3">Erişim İzniniz Yok</h3>
+    <p class="text-muted">Bu sayfayı görüntülemek için yetkiniz bulunmamaktadır.</p>
+    <a asp-controller="Message" asp-action="Inbox" class="btn btn-primary px-4 mt-2">Gelen Kutusuna Dön</a>
+</div>

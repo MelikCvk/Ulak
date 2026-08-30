@@ -1,0 +1,61 @@
+﻿@model List<IdentityMail.Web.DTOs.UserMessageDtos.SentMessageListDto>
+@{
+    ViewData["Title"] = "Gönderilenler Kutusu";
+}
+
+<div class="page-header">
+    <h2>Gönderilenler Kutusu</h2>
+    <p>Gönderdiğiniz mesajların listesi.</p>
+</div>
+
+<div class="table-panel">
+    @if (Model != null && Model.Any())
+    {
+        <table class="mail-table">
+            <thead>
+                <tr>
+                    <th>Alıcı</th>
+                    <th>Konu</th>
+                    <th class="mail-date">Tarih</th>
+                    <th>Okunma Durumu</th>
+                    <th class="actions-cell">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr onclick="window.location='@Url.Action("MailDetail", new { id = item.Id })'">
+                        <td>
+                            <span class="sender-name">@item.ReceiverFullName</span>
+                            <span class="sender-email">@item.ReceiverEmail</span>
+                        </td>
+                        <td>@item.Subject</td>
+                        <td class="mail-date">@item.SendDate.ToString("dd MMM, HH:mm")</td>
+                        <td>
+                            @if (item.IsRead)
+                            {
+                                <span class="category-badge">Okundu</span>
+                            }
+                            else
+                            {
+                                <span class="category-badge">İletildi (Okunmadı)</span>
+                            }
+                        </td>
+                        <td class="actions-cell" onclick="event.stopPropagation();">
+                            <a asp-action="MailDetail" asp-route-id="@item.Id" class="icon-btn" title="Görüntüle">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">
+            <span class="material-symbols-outlined">send</span>
+            <p>Henüz hiç mesaj göndermediniz.</p>
+        </div>
+    }
+</div>

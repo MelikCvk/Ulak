@@ -1,0 +1,164 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --ink-navy: #1f3a2c !important;
+    --seal-orange: #b8863c !important;
+    --paper-white: #eef1e7 !important;
+    --parchment-beige: #dde3d5 !important;
+    --on-surface-variant: #6d7868 !important
+}
+
+body {
+    font-family: 'Inter',sans-serif !important;
+    background: radial-gradient(circle at 12% 10%,#e7cd9422 0,transparent 32%),radial-gradient(circle at 88% 82%,#1f3a2c14 0,transparent 30%),#eef1e7 !important
+}
+
+.envelope-line-top {
+    background: linear-gradient(90deg,#b8863c,#8a642a) !important
+}
+
+.bg-deco {
+    opacity: 1 !important
+}
+
+    .bg-deco .shape-1 {
+        width: 520px !important;
+        height: 520px !important;
+        border: 60px solid #b8863c0d !important;
+        background: transparent !important;
+        border-radius: 50% !important;
+        box-shadow: none !important;
+        transform: none !important;
+        right: -140px !important;
+        top: -150px !important
+    }
+
+    .bg-deco .shape-2 {
+        width: 440px !important;
+        height: 440px !important;
+        border: 50px solid #1f3a2c10 !important;
+        background: transparent !important;
+        border-radius: 50% !important;
+        box-shadow: none !important;
+        transform: none !important;
+        left: -110px !important;
+        bottom: -110px !important
+    }
+
+.card {
+    border: 1px solid #dde3d5 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 26px 60px rgba(23,35,28,.12) !important;
+    padding: 44px !important
+}
+
+.brand-icon {
+    width: 52px !important;
+    height: 52px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 32% 30%,#e7cd94,#b8863c 65%,#8a642a) !important;
+    box-shadow: 0 10px 24px rgba(138,100,42,.4) !important
+}
+
+    .brand-icon span {
+        font-size: 24px !important;
+        color: #241a06 !important
+    }
+
+.brand-title {
+    font-family: 'Fraunces',serif !important;
+    font-weight: 600 !important;
+    letter-spacing: -.01em !important;
+    color: #17231c !important;
+    font-size: 34px !important
+}
+
+.brand-subtitle {
+    font-size: .8rem !important;
+    color: #6d7868 !important;
+    font-family: 'Inter',sans-serif !important
+}
+
+.field-label {
+    color: #4c5748 !important;
+    font-family: 'IBM Plex Mono',monospace !important;
+    font-size: .62rem !important
+}
+
+    .field-label a {
+        color: #b8863c !important
+    }
+
+.input-wrap input, .field input {
+    border: 1px solid #dde3d5 !important;
+    border-radius: 9px !important;
+    background: #fbfcf9 !important;
+    font-family: 'Inter',sans-serif !important
+}
+
+    .input-wrap input:focus, .field input:focus {
+        border-color: #b8863c !important;
+        box-shadow: 0 0 0 3px rgba(184,134,60,.16) !important
+    }
+
+.btn-submit {
+    border-radius: 9px !important;
+    background: linear-gradient(135deg,#b8863c,#c99a4d) !important;
+    font-family: 'Fraunces',serif !important;
+    font-weight: 600 !important;
+    font-size: 1.05rem !important;
+    box-shadow: 0 10px 22px rgba(138,100,42,.35) !important
+}
+
+    .btn-submit:hover {
+        background: linear-gradient(135deg,#a4762f,#b8863c) !important
+    }
+
+.remember-row span, .divider span, .register-prompt, .login-prompt, .footer-links a {
+    color: #6d7868 !important
+}
+
+    .register-prompt a, .login-prompt a, .footer-links a:hover {
+        color: #b8863c !important;
+        font-weight: 700 !important
+    }
+
+.brand-block h1 {
+    font-family: 'Fraunces',serif !important;
+    font-weight: 600 !important;
+    color: #17231c !important
+}
+
+.brand-block p {
+    color: #6d7868 !important;
+    font-family: 'Inter',sans-serif !important
+}
+
+.card-title {
+    font-family: 'Fraunces',serif !important;
+    font-weight: 600 !important;
+    color: #17231c !important
+}
+
+.card-desc {
+    color: #6d7868 !important;
+    font-family: 'Inter',sans-serif !important
+}
+
+.return-link {
+    color: #b8863c !important
+}
+
+    .return-link:hover {
+        color: #8a642a !important
+    }
+
+@media(max-width:560px) {
+    main {
+        padding: 0 18px !important
+    }
+
+    .card {
+        padding: 32px 24px !important
+    }
+}

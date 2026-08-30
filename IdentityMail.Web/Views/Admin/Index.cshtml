@@ -1,0 +1,88 @@
+﻿@model AdminDashboardViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Admin İstatistik Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-dark mb-0"><i class="bi bi-speedometer2 text-danger me-2"></i> Sistem İstatistikleri</h4>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small fw-semibold">Toplam Kullanıcı</span>
+                    <h3 class="fw-bold text-dark mb-0">@Model.TotalUsers</h3>
+                    <span class="badge bg-success-subtle text-success mt-1">Aktif: @Model.ActiveUsers</span>
+                </div>
+                <div class="rounded-circle bg-primary-subtle text-primary p-3 fs-3">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small fw-semibold">Bugünkü Mesajlar</span>
+                    <h3 class="fw-bold text-primary mb-0">@Model.TodayMessages</h3>
+                    <span class="text-muted small">Toplam: @Model.TotalMessages</span>
+                </div>
+                <div class="rounded-circle bg-success-subtle text-success p-3 fs-3">
+                    <i class="bi bi-send-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small fw-semibold">Okunmamış / Çöp</span>
+                    <h3 class="fw-bold text-warning mb-0">@Model.UnreadMessages</h3>
+                    <span class="badge bg-danger-subtle text-danger mt-1">Çöpte: @Model.TrashMessages</span>
+                </div>
+                <div class="rounded-circle bg-warning-subtle text-warning p-3 fs-3">
+                    <i class="bi bi-envelope-exclamation"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-trophy text-warning me-2"></i> En Çok Mesaj Gönderen Kullanıcılar</h6>
+            <ul class="list-group list-group-flush">
+                @foreach (var sender in Model.TopSenders)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
+                        <div>
+                            <span class="fw-semibold">@sender.FullName</span>
+                            <span class="text-muted small d-block">@sender.Email</span>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">@sender.MessageCount mesaj</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart text-info me-2"></i> En Çok Kullanılan Kategoriler</h6>
+            <ul class="list-group list-group-flush">
+                @foreach (var cat in Model.TopCategories)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
+                        <span class="fw-semibold"><i class="bi bi-tag-fill text-info me-2"></i> @cat.CategoryName</span>
+                        <span class="badge bg-info text-dark rounded-pill">@cat.UsageCount kullanım</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

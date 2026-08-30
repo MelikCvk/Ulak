@@ -1,0 +1,46 @@
+﻿@model List<IdentityMail.Web.Entities.Category>
+@{
+    ViewData["Title"] = "Kategorilerim";
+}
+
+<div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <h2>Kategorilerim</h2>
+        <p>Mesajlarınızı düzenlemek için kullandığınız etiketler.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <span class="material-symbols-outlined" style="font-size:16px; vertical-align:-3px;">add</span>
+        Yeni Kategori Ekle
+    </a>
+</div>
+
+<div class="category-list-panel">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <div class="category-row">
+                <div class="category-name">
+                    <span class="material-symbols-outlined">folder</span>
+                    @item.Name
+                </div>
+                <div class="category-actions">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="icon-btn" title="Düzenle">
+                        <span class="material-symbols-outlined">edit</span>
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="icon-btn icon-btn-danger" title="Sil"
+                       onclick="return confirm('Bu kategoriyi silmek istediğinize emin misiniz?');">
+                        <span class="material-symbols-outlined">delete</span>
+                    </a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <span class="material-symbols-outlined">folder</span>
+            <p>Henüz hiç kategoriniz yok.</p>
+        </div>
+    }
+</div>

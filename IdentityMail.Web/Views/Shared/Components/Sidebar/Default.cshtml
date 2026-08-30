@@ -1,0 +1,76 @@
+﻿@using IdentityMail.Web.Entities
+@{
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    int unreadCount = ViewBag.UnreadCount ?? 0;
+}
+
+<div class="d-grid mb-3">
+    <a asp-controller="Message" asp-action="Compose" class="btn btn-primary btn-lg shadow-sm fw-semibold rounded-3 text-start">
+        <i class="bi bi-pencil-square me-2"></i> Yeni Mesaj
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 mb-3">
+    <div class="list-group list-group-flush rounded-3">
+        <a asp-controller="Message" asp-action="Inbox" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 border-0">
+            <span><i class="bi bi-inbox-fill text-primary me-2"></i> Gelen Kutusu</span>
+            @if (unreadCount > 0)
+            {
+                <span class="badge bg-danger rounded-pill">@unreadCount</span>
+            }
+        </a>
+        <a asp-controller="Message" asp-action="Sendbox" class="list-group-item list-group-item-action py-2 px-3 border-0">
+            <i class="bi bi-send-fill text-success me-2"></i> Gönderilenler
+        </a>
+        <a asp-controller="Message" asp-action="Important" class="list-group-item list-group-item-action py-2 px-3 border-0">
+            <i class="bi bi-star-fill text-warning me-2"></i> Önemli Mesajlar
+        </a>
+        <a asp-controller="Message" asp-action="Drafts" class="list-group-item list-group-item-action py-2 px-3 border-0">
+            <i class="bi bi-file-earmark-text-fill text-secondary me-2"></i> Taslaklar
+        </a>
+        <a asp-controller="Message" asp-action="Trash" class="list-group-item list-group-item-action py-2 px-3 border-0">
+            <i class="bi bi-trash-fill text-danger me-2"></i> Çöp Kutusu
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 mb-3">
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-3 pb-2 px-3">
+        <span class="text-uppercase text-muted small fw-bold">Kategoriler</span>
+        <a asp-controller="Message" asp-action="Categories" class="btn btn-sm btn-light py-0 px-1" title="Kategori Yönetimi">
+            <i class="bi bi-gear"></i>
+        </a>
+    </div>
+    <div class="list-group list-group-flush rounded-3">
+        @if (!categories.Any())
+        {
+            <div class="px-3 py-2 text-muted small">Henüz kategori yok.</div>
+        }
+        @foreach (var cat in categories)
+        {
+            <a asp-controller="Message" asp-action="Inbox" asp-route-categoryId="@cat.Id" class="list-group-item list-group-item-action py-2 px-3 border-0 small">
+                <i class="bi bi-bookmark-fill text-info me-2"></i> @cat.Name
+            </a>
+        }
+    </div>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="card border-0 shadow-sm rounded-3 border-start border-4 border-danger">
+        <div class="card-header bg-white border-0 pt-3 pb-2 px-3">
+            <span class="text-uppercase text-danger small fw-bold">Admin Yönetimi</span>
+        </div>
+        <div class="list-group list-group-flush rounded-3">
+            <a asp-controller="Admin" asp-action="Index" class="list-group-item list-group-item-action py-2 px-3 border-0">
+                <i class="bi bi-speedometer2 text-danger me-2"></i> İstatistik Paneli
+            </a>
+            <a asp-controller="Admin" asp-action="Users" class="list-group-item list-group-item-action py-2 px-3 border-0">
+                <i class="bi bi-people-fill text-dark me-2"></i> Kullanıcı Yönetimi
+            </a>
+            <a asp-controller="Admin" asp-action="ReportedMessages" class="list-group-item list-group-item-action py-2 px-3 border-0">
+                <i class="bi bi-shield-exclamation text-warning me-2"></i> Şikayet Havuzu
+            </a>
+        </div>
+    </div>
+}

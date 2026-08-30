@@ -1,0 +1,28 @@
+﻿@model IdentityMail.Web.DTOs.CategoryDtos.CategoryDto
+@{
+    ViewData["Title"] = "Kategori Düzenle";
+}
+
+<div class="page-header">
+    <h2>Kategori Düzenle</h2>
+    <p>Kategori adını güncelleyin.</p>
+</div>
+
+<div class="compose-panel" style="max-width:480px;">
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+        <div asp-validation-summary="All"></div>
+
+        <div class="compose-field">
+            <label asp-for="Name">Kategori Adı</label>
+            <input type="text" asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="compose-actions">
+            <button type="submit" class="btn btn-primary">
+                <span class="material-symbols-outlined">check</span>Güncelle
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </div>
+    </form>
+</div>

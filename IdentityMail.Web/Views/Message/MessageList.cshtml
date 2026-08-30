@@ -1,0 +1,160 @@
+﻿@model MessageListViewModel
+@{
+    Layout = "_Layout";
+    string boxTitle = Model.CurrentBox switch
+    {
+        "Inbox" => "Gelen Kutusu",
+        "Sendbox" => "Gönderilenler",
+        "Important" => "Önemli Mesajlar",
+        "Drafts" => "Taslaklar",
+        "Trash" => "Çöp Kutusu",
+        _ => "Mesajlar"
+    };
+    ViewData["Title"] = boxTitle;
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 py-3 px-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <h5 class="fw-bold mb-0 text-dark">@boxTitle <span class="badge bg-light text-secondary ms-1">@Model.TotalCount</span></h5>
+
+            <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+                <input type="hidden" name="CurrentBox" value="@Model.CurrentBox" />
+
+                <input type="text" name="SearchTerm" value="@Model.SearchTerm" class="form-control form-control-sm rounded-3" placeholder="Ara (konu, ad, içerik)..." style="width: 200px;" />
+
+                <select name="CategoryId" class="form-select form-select-sm rounded-3" style="width: 140px;">
+                    <option value="">Tüm Kategoriler</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                    }
+                </select>
+
+                @if (Model.CurrentBox == "Inbox")
+                {
+                    <select name="IsRead" class="form-select form-select-sm rounded-3" style="width: 130px;">
+                        <option value="">Okunma Durumu</option>
+                        <option value="false" selected="@(Model.IsRead == false)">Okunmamış</option>
+                        <option value="true" selected="@(Model.IsRead == true)">Okunmuş</option>
+                    </select>
+                }
+
+                <select name="SortOrder" class="form-select form-select-sm rounded-3" style="width: 110px;">
+                    <option value="desc" selected="@(Model.SortOrder == "desc")">Yeniden Eskiye</option>
+                    <option value="asc" selected="@(Model.SortOrder == "asc")">Eskiden Yeniye</option>
+                </select>
+
+                <button type="submit" class="btn btn-sm btn-primary rounded-3"><i class="bi bi-funnel"></i> Filtrele</button>
+                <a asp-action="@Model.CurrentBox" class="btn btn-sm btn-outline-secondary rounded-3"><i class="bi bi-arrow-counterclockwise"></i></a>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <tbody>
+                @if (!Model.Messages.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                            Kriterlere uygun mesaj bulunamadı.
+                        </td>
+                    </tr>
+                }
+                @foreach (var msg in Model.Messages)
+                {
+                    var isUnread = !msg.IsRead && Model.CurrentBox == "Inbox";
+                    <tr class="@(isUnread ? "table-light fw-bold" : "")">
+                        <td style="width: 40px;" class="ps-3 text-center">
+                            @if (Model.CurrentBox != "Trash")
+                            {
+                                <button type="button" class="btn btn-link p-0 text-warning star-btn" data-id="@msg.Id">
+                                    <i class="bi @(msg.IsImportant ? "bi-star-fill" : "bi-star") fs-5"></i>
+                                </button>
+                            }
+                        </td>
+                        <td style="width: 220px;">
+                            @if (Model.CurrentBox == "Sendbox" || Model.CurrentBox == "Drafts")
+                            {
+                                <span>Alıcı: @msg.Receiver?.FullName</span>
+                            }
+                            else
+                            {
+                                <span>@msg.Sender?.FullName</span>
+                            }
+                        </td>
+                        <td>
+                            @if (Model.CurrentBox == "Drafts")
+                            {
+                                <a asp-action="Compose" asp-route-draftId="@msg.Id" class="text-decoration-none text-dark d-block">
+                                    <span class="text-danger">[Taslak]</span> @msg.Subject - <span class="text-muted fw-normal">@Html.Raw(msg.Body.Length > 50 ? msg.Body.Substring(0, 50) + "..." : msg.Body)</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Detail" asp-route-id="@msg.Id" class="text-decoration-none text-dark d-block">
+                                    @msg.Subject - <span class="text-muted fw-normal">@Html.Raw(msg.Body.Length > 50 ? msg.Body.Substring(0, 50) + "..." : msg.Body)</span>
+                                </a>
+                            }
+                        </td>
+                        <td style="width: 130px;">
+                            @if (msg.Category != null)
+                            {
+                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2">@msg.Category.Name</span>
+                            }
+                        </td>
+                        <td style="width: 140px;" class="text-end pe-3 small text-muted">
+                            @msg.SendDate.ToString("dd MMM yyyy HH:mm")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Toplam @Model.TotalCount kayıttan @(((Model.CurrentPage - 1) * Model.PageSize) + 1) - @(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalCount)) arası gösteriliyor.</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="@Model.CurrentBox" asp-route-CurrentPage="@(Model.CurrentPage - 1)" asp-route-SearchTerm="@Model.SearchTerm" asp-route-CategoryId="@Model.CategoryId" asp-route-SortOrder="@Model.SortOrder"><i class="bi bi-chevron-left"></i></a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(Model.CurrentPage == i ? "active" : "")">
+                            <a class="page-link" asp-action="@Model.CurrentBox" asp-route-CurrentPage="@i" asp-route-SearchTerm="@Model.SearchTerm" asp-route-CategoryId="@Model.CategoryId" asp-route-SortOrder="@Model.SortOrder">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="@Model.CurrentBox" asp-route-CurrentPage="@(Model.CurrentPage + 1)" asp-route-SearchTerm="@Model.SearchTerm" asp-route-CategoryId="@Model.CategoryId" asp-route-SortOrder="@Model.SortOrder"><i class="bi bi-chevron-right"></i></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(".star-btn").click(function () {
+                var btn = $(this);
+                var id = btn.data("id");
+                $.post("/Message/ToggleImportant", { id: id }, function (res) {
+                    if (res.success) {
+                        var icon = btn.find("i");
+                        if (res.isImportant) {
+                            icon.removeClass("bi-star").addClass("bi-star-fill");
+                        } else {
+                            icon.removeClass("bi-star-fill").addClass("bi-star");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,96 @@
+﻿@model UserMessage
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Subject;
+}
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">@Model.Subject</h4>
+            <div class="d-flex align-items-center gap-2">
+                @if (Model.Category != null)
+                {
+                    <span class="badge bg-info text-dark rounded-pill">@Model.Category.Name</span>
+                }
+                <span class="text-muted small">@Model.SendDate.ToString("f")</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            @if (!Model.IsTrash)
+            {
+                <a asp-action="Compose" asp-route-replyToId="@Model.Id" class="btn btn-outline-primary btn-sm rounded-3">
+                    <i class="bi bi-reply-fill"></i> Yanıtla
+                </a>
+                <form asp-action="MoveToTrash" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-3" title="Çöpe Taşı">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+                <button type="button" class="btn btn-outline-warning btn-sm rounded-3" data-bs-toggle="modal" data-bs-target="#reportModal" title="Şikayet Et">
+                    <i class="bi bi-flag"></i>
+                </button>
+            }
+            else
+            {
+                <form asp-action="Restore" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-success btn-sm rounded-3">
+                        <i class="bi bi-arrow-counterclockwise"></i> Geri Yükle
+                    </button>
+                </form>
+                <form asp-action="DeletePermanently" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger btn-sm rounded-3">
+                        <i class="bi bi-x-circle"></i> Kalıcı Olarak Sil
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="row mb-4 bg-light rounded-3 p-3 g-2 align-items-center">
+        <div class="col-md-6">
+            <span class="text-muted small d-block">Gönderen:</span>
+            <span class="fw-bold">@Model.Sender?.FullName</span> <span class="text-muted small">&lt;@Model.Sender?.Email&gt;</span>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <span class="text-muted small d-block">Alıcı:</span>
+            <span class="fw-bold">@Model.Receiver?.FullName</span> <span class="text-muted small">&lt;@Model.Receiver?.Email&gt;</span>
+            <div class="mt-1">
+                @if (Model.IsRead)
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle small"><i class="bi bi-check2-all"></i> Okundu</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary-subtle text-secondary small"><i class="bi bi-check2"></i> Okunmadı</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="message-body py-3" style="min-height: 200px; white-space: pre-wrap; font-size: 1.05rem; line-height: 1.6;">
+        @Model.Body
+    </div>
+</div>
+
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="ReportMessage" method="post">
+                <input type="hidden" name="messageId" value="@Model.Id" />
+                <div class="modal-header">
+                    <h5 class="modal-title">Mesajı Bildir / Şikayet Et</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small">Şikayet Nedeni:</label>
+                    <textarea name="reason" class="form-control" rows="3" placeholder="Neden şikayet ettiğinizi açıklayın..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-warning">Yöneticiye Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

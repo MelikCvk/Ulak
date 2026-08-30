@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="dash-welcome mb-4 pt-2">
+    <h2>Günaydın, @(User.Identity?.Name ?? "Kullanıcı").</h2>
+    <p>Güvenli mesajlaşma ortamınız aktif. Aşağıda gelen kutunuzun ve son aktivitenizin özetini görebilirsiniz.</p>
+</div>
+
+<!-- Hızlı İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="material-symbols-outlined">inbox</span>
+                <span class="stat-badge">12 Yeni</span>
+            </div>
+            <div class="stat-label">Toplam Gelen Kutusu</div>
+            <div class="stat-value">1.248</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Message" asp-action="SendMail" class="stat-card stat-card-compose d-block h-100">
+            <span class="material-symbols-outlined">edit_square</span>
+            <span class="label">Yeni Mail Oluştur</span>
+            <span class="sub">Güvenli bir yazışma başlatın</span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="material-symbols-outlined">drafts</span>
+            </div>
+            <div class="stat-label">Bekleyen Taslaklar</div>
+            <div class="stat-value">14</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="material-symbols-outlined">send</span>
+            </div>
+            <div class="stat-label">Bugün Gönderilen</div>
+            <div class="stat-value">89</div>
+        </div>
+    </div>
+</div>
+
+<!-- Alt Bölüm: Öncelikli Mesajlar + Yan Panel -->
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="priority-panel">
+            <div class="priority-panel-header">
+                <h3>Öncelikli Mesajlar</h3>
+                <a asp-controller="Message" asp-action="Index" class="fw-semibold" style="font-size:0.82rem;">Tümünü Gör</a>
+            </div>
+
+            <div class="priority-item">
+                <div class="priority-avatar">YK</div>
+                <div class="priority-item-body">
+                    <div class="priority-item-top">
+                        <span class="sender">Yönetim Kurulu</span>
+                        <time>10:42</time>
+                    </div>
+                    <div class="priority-item-subject">Q3 Uyum Denetimi Sonuçları - AKSİYON GEREKLİ</div>
+                    <div class="priority-item-preview">Yarınki toplantıdan önce ekteki uyum özetini incelemeniz rica olunur...</div>
+                </div>
+            </div>
+
+            <div class="priority-item">
+                <div class="priority-avatar">BT</div>
+                <div class="priority-item-body">
+                    <div class="priority-item-top">
+                        <span class="sender">BT Güvenlik Bildirimleri</span>
+                        <time>Dün</time>
+                    </div>
+                    <div class="priority-item-subject">Sistem Bakım Bildirimi</div>
+                    <div class="priority-item-preview">Ana veritabanı kümesinde bu hafta sonu planlı kesinti olacaktır...</div>
+                </div>
+            </div>
+
+            <div class="priority-item">
+                <div class="priority-avatar">İK</div>
+                <div class="priority-item-body">
+                    <div class="priority-item-top">
+                        <span class="sender">İnsan Kaynakları</span>
+                        <time>Pzt</time>
+                    </div>
+                    <div class="priority-item-subject">Güncellenmiş Uzaktan Çalışma Politikası</div>
+                    <div class="priority-item-preview">Q4 için kurumsal uzaktan çalışma politikamızı güncelledik...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="side-panel-card">
+            <h3>Sistem Durumu</h3>
+            <div class="status-row">
+                <span>Mail Sunucuları</span>
+                <span class="status-text"><span class="status-dot status-ok"></span> Çalışıyor</span>
+            </div>
+            <div class="status-row">
+                <span>Şifreleme Ağ Geçidi</span>
+                <span class="status-text"><span class="status-dot status-ok"></span> Aktif</span>
+            </div>
+            <div class="status-row">
+                <span>Arşiv Senkronizasyonu</span>
+                <span class="status-text"><span class="status-dot status-warn"></span> Senkronize Ediliyor (%42)</span>
+            </div>
+        </div>
+
+        <div class="side-panel-card">
+            <h3>Hızlı Araçlar</h3>
+            <div class="quick-tools-grid">
+                <a href="#" class="quick-tool-btn">
+                    <span class="material-symbols-outlined">contact_mail</span>
+                    <span class="label">Rehber</span>
+                </a>
+                <a href="#" class="quick-tool-btn">
+                    <span class="material-symbols-outlined">event</span>
+                    <span class="label">Takvim</span>
+                </a>
+                <a asp-controller="Category" asp-action="Index" class="quick-tool-btn">
+                    <span class="material-symbols-outlined">description</span>
+                    <span class="label">Kategoriler</span>
+                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="quick-tool-btn">
+                        <span class="material-symbols-outlined">security</span>
+                        <span class="label">Admin Paneli</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
