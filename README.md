@@ -4,6 +4,7 @@
 
 ### ASP.NET Core MVC ile geliştirilmiş, güvenli ve tam donanımlı **kurum içi mesajlaşma (mail)** web uygulaması
 
+[![MyAcademy](https://img.shields.io/badge/MyAcademy-2.%20Proje-D85A30?style=for-the-badge)]()
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core%20MVC-5C2D91?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
@@ -264,7 +265,7 @@ Bu proje **MIT Lisansı** ile lisanslanmıştır. Detaylar için [LICENSE.txt](L
 
 <div align="center">
 
-Geliştirilme amacı: **eğitim projesi**
+Geliştirilme amacı: **MyAcademy eğitim programı — 2. Proje**
 
 ⭐ Projeyi beğendiyseniz bir yıldız bırakmayı unutmayın!
 
