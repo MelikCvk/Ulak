@@ -1,0 +1,49 @@
+@model List<BlockedUser>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Engellenen Kullanıcılar";
+}
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <h4 class="fw-bold text-body-emphasis mb-4"><i class="bi bi-person-x text-danger me-2"></i> Engellenen Kullanıcılar</h4>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-person-check fs-1 d-block mb-2 text-secondary"></i>
+            Henüz engellediğiniz bir kullanıcı yok.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kullanıcı</th>
+                        <th>E-posta</th>
+                        <th>Engellenme Tarihi</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.Blocked.FullName</td>
+                            <td>@item.Blocked.Email</td>
+                            <td class="text-muted small">@item.BlockedAt.ToString("dd MMM yyyy")</td>
+                            <td class="text-end">
+                                <form asp-action="Unblock" asp-route-userId="@item.BlockedId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-3">
+                                        <i class="bi bi-person-check"></i> Engeli Kaldır
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

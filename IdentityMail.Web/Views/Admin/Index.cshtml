@@ -5,16 +5,16 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-bold text-dark mb-0"><i class="bi bi-speedometer2 text-danger me-2"></i> Sistem İstatistikleri</h4>
+    <h4 class="fw-bold text-body-emphasis mb-0"><i class="bi bi-speedometer2 text-danger me-2"></i> Sistem İstatistikleri</h4>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-md-4 col-sm-6">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted small fw-semibold">Toplam Kullanıcı</span>
-                    <h3 class="fw-bold text-dark mb-0">@Model.TotalUsers</h3>
+                    <h3 class="fw-bold text-body-emphasis mb-0">@Model.TotalUsers</h3>
                     <span class="badge bg-success-subtle text-success mt-1">Aktif: @Model.ActiveUsers</span>
                 </div>
                 <div class="rounded-circle bg-primary-subtle text-primary p-3 fs-3">
@@ -24,7 +24,7 @@
         </div>
     </div>
     <div class="col-md-4 col-sm-6">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted small fw-semibold">Bugünkü Mesajlar</span>
@@ -38,7 +38,7 @@
         </div>
     </div>
     <div class="col-md-4 col-sm-6">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <div class="card border-0 shadow-sm rounded-4 p-3">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted small fw-semibold">Okunmamış / Çöp</span>
@@ -55,15 +55,20 @@
 
 <div class="row g-4">
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
             <h6 class="fw-bold mb-3"><i class="bi bi-trophy text-warning me-2"></i> En Çok Mesaj Gönderen Kullanıcılar</h6>
             <ul class="list-group list-group-flush">
                 @foreach (var sender in Model.TopSenders)
                 {
+                    var senderParts = sender.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    var senderInitials = string.Concat(senderParts.Take(2).Select(p => p[0]));
                     <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
-                        <div>
-                            <span class="fw-semibold">@sender.FullName</span>
-                            <span class="text-muted small d-block">@sender.Email</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar-circle" style="width:32px; height:32px; font-size:0.7rem;">@senderInitials</div>
+                            <div>
+                                <span class="fw-semibold d-block">@sender.FullName</span>
+                                <span class="text-muted small">@sender.Email</span>
+                            </div>
                         </div>
                         <span class="badge bg-primary rounded-pill">@sender.MessageCount mesaj</span>
                     </li>
@@ -72,7 +77,7 @@
         </div>
     </div>
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
             <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart text-info me-2"></i> En Çok Kullanılan Kategoriler</h6>
             <ul class="list-group list-group-flush">
                 @foreach (var cat in Model.TopCategories)

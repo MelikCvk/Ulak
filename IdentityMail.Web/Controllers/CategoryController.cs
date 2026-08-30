@@ -1,4 +1,4 @@
-﻿using IdentityMail.Web.Context;
+using IdentityMail.Web.Context;
 using IdentityMail.Web.DTOs.CategoryDtos;
 using IdentityMail.Web.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -12,14 +12,14 @@ namespace IdentityMail.Web.Controllers
     public class CategoryController(UserManager<AppUser> _userManager,
                                     AppDbContext _context) : Controller
     {
+        private string CurrentUserId => _userManager.GetUserId(User)!;
+
         // GET: /Category/Index
         // Kullanıcının kendi kategorilerini listeler
         public async Task<IActionResult> Index()
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-
             var categories = await _context.Categories
-                .Where(c => c.UserId == user.Id)
+                .Where(c => c.UserId == CurrentUserId)
                 .ToListAsync();
 
             return View(categories);
@@ -40,11 +40,9 @@ namespace IdentityMail.Web.Controllers
                 return View(dto);
             }
 
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-
             // Aynı isimde kategori zaten var mı kontrolü (kullanıcı bazında)
             var exists = await _context.Categories
-                .AnyAsync(c => c.UserId == user.Id && c.Name == dto.Name);
+                .AnyAsync(c => c.UserId == CurrentUserId && c.Name == dto.Name);
 
             if (exists)
             {
@@ -55,7 +53,7 @@ namespace IdentityMail.Web.Controllers
             var category = new Category
             {
                 Name = dto.Name,
-                UserId = user.Id
+                UserId = CurrentUserId
             };
 
             _context.Categories.Add(category);
@@ -67,9 +65,8 @@ namespace IdentityMail.Web.Controllers
         // GET: /Category/Edit/{id}
         public async Task<IActionResult> Edit(int id)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var category = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == user.Id);
+                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == CurrentUserId);
 
             if (category == null)
             {
@@ -89,9 +86,8 @@ namespace IdentityMail.Web.Controllers
                 return View(dto);
             }
 
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var category = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == user.Id);
+                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == CurrentUserId);
 
             if (category == null)
             {
@@ -104,12 +100,12 @@ namespace IdentityMail.Web.Controllers
             return RedirectToAction("Index");
         }
 
-        // GET: /Category/Delete/{id}
+        // POST: /Category/Delete/{id}
+        [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var category = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == user.Id);
+                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == CurrentUserId);
 
             if (category != null)
             {

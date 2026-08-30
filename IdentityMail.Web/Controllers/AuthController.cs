@@ -1,4 +1,4 @@
-﻿using IdentityMail.Web.Entities;
+using IdentityMail.Web.Entities;
 using IdentityMail.Web.Models.ViewModels;
 using IdentityMail.Web.Services;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +22,9 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Inbox", "Message");
+
         ViewData["ReturnUrl"] = returnUrl;
         return View();
     }
@@ -34,11 +37,11 @@ public class AuthController : Controller
         var user = await _userManager.FindByEmailAsync(model.Email);
         if (user == null || !user.IsActive)
         {
-            ModelState.AddModelError("", "Kullanıcı bulunamadı veya hesabınız askıya alınmış.");
+            ModelState.AddModelError("", "E-posta veya şifre hatalı.");
             return View(model);
         }
 
-        var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, false);
+        var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -47,12 +50,24 @@ public class AuthController : Controller
             return RedirectToAction("Inbox", "Message");
         }
 
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError("", "Çok fazla başarısız deneme nedeniyle hesabınız geçici olarak kilitlendi. Lütfen daha sonra tekrar deneyin.");
+            return View(model);
+        }
+
         ModelState.AddModelError("", "E-posta veya şifre hatalı.");
         return View(model);
     }
 
     [HttpGet]
-    public IActionResult Register() => View();
+    public IActionResult Register()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Inbox", "Message");
+
+        return View();
+    }
 
     [HttpPost]
     public async Task<IActionResult> Register(RegisterViewModel model)
@@ -83,7 +98,7 @@ public class AuthController : Controller
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var callbackUrl = Url.Action("ConfirmEmail", "Auth", new { userId = user.Id, token }, protocol: HttpContext.Request.Scheme);
 
-            await _emailService.SendEmailAsync(user.Email, "NovaPro - Hesap Doğrulama",
+            await _emailService.SendEmailAsync(user.Email, "Ulak - Hesap Doğrulama",
                 $"Hesabınızı doğrulamak için lütfen <a href='{callbackUrl}'>buraya tıklayınız</a>.");
 
             TempData["Success"] = "Kayıt başarılı! Lütfen e-postanızı kontrol edin veya doğrudan giriş yapın.";
@@ -96,6 +111,7 @@ public class AuthController : Controller
         return View(model);
     }
 
+    [HttpGet]
     public async Task<IActionResult> ConfirmEmail(string userId, string token)
     {
         if (userId == null || token == null) return RedirectToAction("Login");
@@ -120,11 +136,11 @@ public class AuthController : Controller
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             var resetUrl = Url.Action("ResetPassword", "Auth", new { token, email = user.Email }, protocol: HttpContext.Request.Scheme);
 
-            await _emailService.SendEmailAsync(user.Email, "NovaPro - Şifre Sıfırlama Talebi",
+            await _emailService.SendEmailAsync(user.Email!, "Ulak - Şifre Sıfırlama Talebi",
                 $"Şifrenizi sıfırlamak için lütfen <a href='{resetUrl}'>buraya tıklayın</a>.");
         }
 
-        ViewBag.Message = "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.";
+        ViewBag.Message = "Bu e-posta adresine kayıtlı bir hesap varsa, şifre sıfırlama bağlantısı gönderildi.";
         return View();
     }
 
@@ -152,6 +168,7 @@ public class AuthController : Controller
         return View(model);
     }
 
+    [HttpPost]
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();

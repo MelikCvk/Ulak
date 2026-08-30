@@ -20,6 +20,7 @@ public class MessageListViewModel
     public string SortOrder { get; set; } = "desc";
     public string CurrentBox { get; set; } = "Inbox";
     public List<Category> Categories { get; set; } = new();
+    public string CurrentUserId { get; set; } = string.Empty;
 }
 
 public class SendMessageViewModel

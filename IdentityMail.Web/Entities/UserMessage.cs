@@ -1,4 +1,4 @@
-﻿namespace IdentityMail.Web.Entities;
+namespace IdentityMail.Web.Entities;
 
 public class UserMessage
 {
@@ -16,10 +16,22 @@ public class UserMessage
     public string Body { get; set; } = string.Empty;
     public DateTime SendDate { get; set; } = DateTime.Now;
 
-    public bool IsRead { get; set; } = false;
-    public bool IsImportant { get; set; } = false;
     public bool IsDraft { get; set; } = false;
-    public bool IsTrash { get; set; } = false;
+
+    // Read/star/trash are inherently per-party: the sender's copy and the receiver's copy
+    // of the same conversation can be in different states (e.g. one side trashes it, the
+    // other still sees it). Do not collapse these back into shared flags.
+    public bool IsReadBySender { get; set; } = true;
+    public bool IsReadByReceiver { get; set; } = false;
+    public bool IsImportantBySender { get; set; } = false;
+    public bool IsImportantByReceiver { get; set; } = false;
+    public bool IsTrashBySender { get; set; } = false;
+    public bool IsTrashByReceiver { get; set; } = false;
 
     public virtual ICollection<MessageReport> Reports { get; set; } = new List<MessageReport>();
+    public virtual ICollection<MessageAttachment> Attachments { get; set; } = new List<MessageAttachment>();
+
+    public bool IsReadFor(string userId) => userId == SenderId ? IsReadBySender : IsReadByReceiver;
+    public bool IsImportantFor(string userId) => userId == SenderId ? IsImportantBySender : IsImportantByReceiver;
+    public bool IsTrashFor(string userId) => userId == SenderId ? IsTrashBySender : IsTrashByReceiver;
 }

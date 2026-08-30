@@ -1,4 +1,5 @@
-﻿@model MessageListViewModel
+@model MessageListViewModel
+@using IdentityMail.Web.Helpers
 @{
     Layout = "_Layout";
     string boxTitle = Model.CurrentBox switch
@@ -14,9 +15,9 @@
 }
 
 <div class="card border-0 shadow-sm rounded-4">
-    <div class="card-header bg-white border-0 py-3 px-4">
+    <div class="card-header border-0 py-3 px-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <h5 class="fw-bold mb-0 text-dark">@boxTitle <span class="badge bg-light text-secondary ms-1">@Model.TotalCount</span></h5>
+            <h5 class="fw-bold mb-0 text-body-emphasis">@boxTitle <span class="badge bg-body-secondary text-secondary ms-1">@Model.TotalCount</span></h5>
 
             <form method="get" class="d-flex flex-wrap align-items-center gap-2">
                 <input type="hidden" name="CurrentBox" value="@Model.CurrentBox" />
@@ -51,72 +52,117 @@
         </div>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <tbody>
-                @if (!Model.Messages.Any())
+    <form asp-action="BulkAction" method="post" id="bulkForm">
+        <input type="hidden" name="returnBox" value="@Model.CurrentBox" />
+        <input type="hidden" name="action" id="bulkActionInput" value="" />
+
+        @if (Model.Messages.Any())
+        {
+            <div class="px-4 py-2 border-bottom d-flex flex-wrap align-items-center gap-2 bg-body-secondary">
+                <div class="form-check d-flex align-items-center gap-2 mb-0 me-2">
+                    <input type="checkbox" class="form-check-input mt-0" id="selectAllCheckbox" />
+                    <label class="form-check-label small fw-semibold" for="selectAllCheckbox" id="selectAllLabel">Tümünü Seç</label>
+                </div>
+                <span class="small text-muted me-2">Seçililerle:</span>
+                @if (Model.CurrentBox == "Trash")
                 {
-                    <tr>
-                        <td colspan="5" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
-                            Kriterlere uygun mesaj bulunamadı.
-                        </td>
-                    </tr>
+                    <button type="submit" class="btn btn-sm btn-outline-success rounded-3" onclick="return submitBulk('restore')"><i class="bi bi-arrow-counterclockwise"></i> Geri Yükle</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" onclick="return submitBulk('delete')"><i class="bi bi-x-circle"></i> Kalıcı Sil</button>
                 }
-                @foreach (var msg in Model.Messages)
+                else
                 {
-                    var isUnread = !msg.IsRead && Model.CurrentBox == "Inbox";
-                    <tr class="@(isUnread ? "table-light fw-bold" : "")">
-                        <td style="width: 40px;" class="ps-3 text-center">
-                            @if (Model.CurrentBox != "Trash")
-                            {
-                                <button type="button" class="btn btn-link p-0 text-warning star-btn" data-id="@msg.Id">
-                                    <i class="bi @(msg.IsImportant ? "bi-star-fill" : "bi-star") fs-5"></i>
-                                </button>
-                            }
-                        </td>
-                        <td style="width: 220px;">
-                            @if (Model.CurrentBox == "Sendbox" || Model.CurrentBox == "Drafts")
-                            {
-                                <span>Alıcı: @msg.Receiver?.FullName</span>
-                            }
-                            else
-                            {
-                                <span>@msg.Sender?.FullName</span>
-                            }
-                        </td>
-                        <td>
-                            @if (Model.CurrentBox == "Drafts")
-                            {
-                                <a asp-action="Compose" asp-route-draftId="@msg.Id" class="text-decoration-none text-dark d-block">
-                                    <span class="text-danger">[Taslak]</span> @msg.Subject - <span class="text-muted fw-normal">@Html.Raw(msg.Body.Length > 50 ? msg.Body.Substring(0, 50) + "..." : msg.Body)</span>
-                                </a>
-                            }
-                            else
-                            {
-                                <a asp-action="Detail" asp-route-id="@msg.Id" class="text-decoration-none text-dark d-block">
-                                    @msg.Subject - <span class="text-muted fw-normal">@Html.Raw(msg.Body.Length > 50 ? msg.Body.Substring(0, 50) + "..." : msg.Body)</span>
-                                </a>
-                            }
-                        </td>
-                        <td style="width: 130px;">
-                            @if (msg.Category != null)
-                            {
-                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2">@msg.Category.Name</span>
-                            }
-                        </td>
-                        <td style="width: 140px;" class="text-end pe-3 small text-muted">
-                            @msg.SendDate.ToString("dd MMM yyyy HH:mm")
-                        </td>
-                    </tr>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3" onclick="return submitBulk('markread')"><i class="bi bi-envelope-open"></i> Okundu</button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3" onclick="return submitBulk('markunread')"><i class="bi bi-envelope"></i> Okunmadı</button>
+                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-3" onclick="return submitBulk('star')"><i class="bi bi-star-fill"></i> Yıldızla</button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3" onclick="return submitBulk('unstar')"><i class="bi bi-star"></i> Yıldızı Kaldır</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" onclick="return submitBulk('trash')"><i class="bi bi-trash"></i> Çöpe Taşı</button>
                 }
-            </tbody>
-        </table>
-    </div>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <tbody>
+                    @if (!Model.Messages.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                Kriterlere uygun mesaj bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var msg in Model.Messages)
+                    {
+                        var isUnread = !msg.IsReadFor(Model.CurrentUserId) && Model.CurrentBox == "Inbox";
+                        var isImportant = msg.IsImportantFor(Model.CurrentUserId);
+                        var preview = HtmlContentUtils.StripTags(msg.Body);
+                        var otherParty = (Model.CurrentBox == "Sendbox" || Model.CurrentBox == "Drafts") ? msg.Receiver : msg.Sender;
+                        var initials = $"{(otherParty?.FirstName.Length > 0 ? otherParty.FirstName[0] : '?')}{(otherParty?.LastName.Length > 0 ? otherParty.LastName[0] : '?')}";
+                        <tr class="@(isUnread ? "table-light fw-bold" : "")">
+                            <td style="width: 30px;" class="ps-3">
+                                <input type="checkbox" class="form-check-input row-checkbox" name="selectedIds" value="@msg.Id" />
+                            </td>
+                            <td style="width: 40px;" class="text-center">
+                                @if (Model.CurrentBox != "Trash")
+                                {
+                                    <button type="button" class="btn btn-link p-0 text-warning star-btn" data-id="@msg.Id">
+                                        <i class="bi @(isImportant ? "bi-star-fill" : "bi-star") fs-5"></i>
+                                    </button>
+                                }
+                            </td>
+                            <td style="width: 210px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle" style="width:30px; height:30px; font-size:0.7rem;">@initials</div>
+                                    <span class="text-truncate">
+                                        @if (Model.CurrentBox == "Sendbox" || Model.CurrentBox == "Drafts")
+                                        {
+                                            <text>Alıcı: @otherParty?.FullName</text>
+                                        }
+                                        else
+                                        {
+                                            @otherParty?.FullName
+                                        }
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                @if (Model.CurrentBox == "Drafts")
+                                {
+                                    <a asp-action="Compose" asp-route-draftId="@msg.Id" class="text-decoration-none text-body-emphasis d-block">
+                                        <span class="text-danger">[Taslak]</span> @msg.Subject - <span class="text-muted fw-normal">@(preview.Length > 50 ? preview.Substring(0, 50) + "..." : preview)</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-action="Detail" asp-route-id="@msg.Id" class="text-decoration-none text-body-emphasis d-block">
+                                        @msg.Subject - <span class="text-muted fw-normal">@(preview.Length > 50 ? preview.Substring(0, 50) + "..." : preview)</span>
+                                        @if (msg.Attachments.Any())
+                                        {
+                                            <i class="bi bi-paperclip text-muted ms-1"></i>
+                                        }
+                                    </a>
+                                }
+                            </td>
+                            <td style="width: 130px;">
+                                @if (msg.Category != null)
+                                {
+                                    <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2">@msg.Category.Name</span>
+                                }
+                            </td>
+                            <td style="width: 140px;" class="text-end pe-3 small text-muted">
+                                @msg.SendDate.ToString("dd MMM yyyy HH:mm")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
 
     @if (Model.TotalPages > 1)
     {
-        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <div class="card-footer border-0 py-3 d-flex justify-content-between align-items-center">
             <span class="small text-muted">Toplam @Model.TotalCount kayıttan @(((Model.CurrentPage - 1) * Model.PageSize) + 1) - @(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalCount)) arası gösteriliyor.</span>
             <nav>
                 <ul class="pagination pagination-sm mb-0">
@@ -140,21 +186,68 @@
 
 @section Scripts {
     <script>
+        function submitBulk(action) {
+            var checked = document.querySelectorAll('.row-checkbox:checked');
+            if (checked.length === 0) {
+                alert('Lütfen en az bir mesaj seçin.');
+                return false;
+            }
+            document.getElementById('bulkActionInput').value = action;
+            return true;
+        }
+
         $(document).ready(function () {
+            var token = $('#bulkForm input[name="__RequestVerificationToken"]').val();
+
             $(".star-btn").click(function () {
                 var btn = $(this);
                 var id = btn.data("id");
-                $.post("/Message/ToggleImportant", { id: id }, function (res) {
-                    if (res.success) {
-                        var icon = btn.find("i");
-                        if (res.isImportant) {
-                            icon.removeClass("bi-star").addClass("bi-star-fill");
-                        } else {
-                            icon.removeClass("bi-star-fill").addClass("bi-star");
+                $.ajax({
+                    url: "/Message/ToggleImportant",
+                    type: "POST",
+                    data: { id: id },
+                    headers: { "RequestVerificationToken": token },
+                    success: function (res) {
+                        if (res.success) {
+                            var icon = btn.find("i");
+                            if (res.isImportant) {
+                                icon.removeClass("bi-star").addClass("bi-star-fill");
+                            } else {
+                                icon.removeClass("bi-star-fill").addClass("bi-star");
+                            }
                         }
                     }
                 });
             });
+
+            var selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            var selectAllLabel = document.getElementById('selectAllLabel');
+            var rowCheckboxes = document.querySelectorAll('.row-checkbox');
+
+            function updateSelectAllState() {
+                var checkedCount = document.querySelectorAll('.row-checkbox:checked').length;
+                var total = rowCheckboxes.length;
+                if (total > 0 && checkedCount === total) {
+                    selectAllCheckbox.checked = true;
+                    selectAllCheckbox.indeterminate = false;
+                    selectAllLabel.textContent = 'Tümünü Kaldır';
+                } else {
+                    selectAllCheckbox.checked = false;
+                    selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < total;
+                    selectAllLabel.textContent = 'Tümünü Seç';
+                }
+            }
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function () {
+                    rowCheckboxes.forEach(function (cb) { cb.checked = selectAllCheckbox.checked; });
+                    updateSelectAllState();
+                });
+
+                rowCheckboxes.forEach(function (cb) {
+                    cb.addEventListener('change', updateSelectAllState);
+                });
+            }
         });
     </script>
 }

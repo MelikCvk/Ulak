@@ -1,20 +1,21 @@
-﻿@model SendMessageViewModel
+@model SendMessageViewModel
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Yeni Mesaj Oluştur";
     var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var existingAttachments = ViewBag.ExistingAttachments as List<MessageAttachment> ?? new List<MessageAttachment>();
 }
 
 <div class="card border-0 shadow-sm rounded-4 p-4">
-    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-pencil-square text-primary me-2"></i> Yeni Mesaj</h4>
+    <h4 class="fw-bold text-body-emphasis mb-4"><i class="bi bi-pencil-square text-primary me-2"></i> Yeni Mesaj</h4>
 
-    <form asp-action="Compose" method="post">
+    <form asp-action="Compose" method="post" enctype="multipart/form-data" id="composeForm">
         <input type="hidden" asp-for="MessageId" />
         <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
         <div class="mb-3">
             <label asp-for="ReceiverEmail" class="form-label small fw-bold">Alıcı E-posta</label>
-            <input asp-for="ReceiverEmail" class="form-control rounded-3" placeholder="ornek@novapro.local" />
+            <input asp-for="ReceiverEmail" class="form-control rounded-3" placeholder="ornek@ulak.com" />
             <span asp-validation-for="ReceiverEmail" class="text-danger small"></span>
         </div>
 
@@ -36,10 +37,29 @@
             </div>
         </div>
 
-        <div class="mb-4">
-            <label asp-for="Body" class="form-label small fw-bold">Mesaj İçeriği</label>
-            <textarea asp-for="Body" class="form-control rounded-3" rows="10" placeholder="Mesajınızı buraya yazınız..."></textarea>
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Mesaj İçeriği</label>
+            <div id="editor" style="min-height: 220px; background: var(--bs-body-bg); color: var(--bs-body-color);">@Html.Raw(Model.Body)</div>
+            <textarea asp-for="Body" class="d-none"></textarea>
             <span asp-validation-for="Body" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label small fw-bold">Dosya Ekle (opsiyonel, en fazla 5 dosya, dosya başı 10MB)</label>
+            <input type="file" name="attachments" multiple class="form-control rounded-3" />
+
+            @if (existingAttachments.Any())
+            {
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                    @foreach (var attachment in existingAttachments)
+                    {
+                        <a asp-action="DownloadAttachment" asp-route-attachmentId="@attachment.Id" class="badge bg-body-secondary text-body-emphasis border text-decoration-none">
+                            <i class="bi bi-paperclip"></i> @attachment.FileName
+                        </a>
+                    }
+                </div>
+                <div class="text-muted small mt-1">Bu taslağa eklenmiş dosyalar. Yeni dosya eklerseniz mevcutlara ilave edilir.</div>
+            }
         </div>
 
         <div class="d-flex justify-content-between align-items-center">
@@ -52,3 +72,26 @@
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <script>
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            placeholder: 'Mesajınızı buraya yazınız...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['link'],
+                    ['clean']
+                ]
+            }
+        });
+
+        document.getElementById('composeForm').addEventListener('submit', function () {
+            document.querySelector('textarea[name="Body"]').value = quill.root.innerHTML;
+        });
+    </script>
+}

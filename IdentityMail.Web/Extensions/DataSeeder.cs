@@ -1,4 +1,4 @@
-﻿using IdentityMail.Web.Context;
+using IdentityMail.Web.Context;
 using IdentityMail.Web.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +14,7 @@ public static class DataSeeder
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
 
-        await context.Database.EnsureCreatedAsync();
+        await context.Database.MigrateAsync();
 
         string[] roleNames = { "Admin", "User" };
         foreach (var roleName in roleNames)
@@ -25,7 +25,7 @@ public static class DataSeeder
             }
         }
 
-        async Task<AppUser> EnsureUserAsync(string firstName, string lastName, string email, string? image = null)
+        async Task<AppUser> EnsureUserAsync(string firstName, string lastName, string email, string password = "Test123!", string? image = null)
         {
             var existingUser = await userManager.FindByEmailAsync(email);
             if (existingUser != null) return existingUser;
@@ -41,7 +41,7 @@ public static class DataSeeder
                 ProfileImageUrl = image
             };
 
-            var createResult = await userManager.CreateAsync(newUser, "Test123!");
+            var createResult = await userManager.CreateAsync(newUser, password);
             if (!createResult.Succeeded)
                 throw new InvalidOperationException(string.Join("; ", createResult.Errors.Select(x => x.Description)));
 
@@ -49,39 +49,10 @@ public static class DataSeeder
             return newUser;
         }
 
-        async Task<Category> EnsureCategoryAsync(string name, int userId)
-{
-    var category = await context.Categories.FirstOrDefaultAsync(x => x.UserId == userId && x.Name == name);
-    if (category != null) return category;
-
-    category = new Category { Name = name, UserId = userId };
-    context.Categories.Add(category);
-    await context.SaveChangesAsync();
-    return category;
-}
-
-        if (!await userManager.IsInRoleAsync(melik, "Admin"))
-            await userManager.AddToRoleAsync(melik, "Admin");
-
         async Task<Category> EnsureCategoryAsync(string name, string userId)
         {
             var category = await context.Categories.FirstOrDefaultAsync(x => x.UserId == userId && x.Name == name);
-// IdentityMail.Web/Entities/AppUser.cs
-using Microsoft.AspNetCore.Identity;
-
-public class AppUser : IdentityUser<int>
-{
-    public string FirstName { get; set; } = string.Empty;
-    public string LastName { get; set; } = string.Empty;
-    public string FullName => $"{FirstName} {LastName}".Trim();
-    public string? ProfileImageUrl { get; set; }
-    public bool IsActive { get; set; } = true;
-
-    public virtual ICollection<UserMessage> SentMessages { get; set; } = new List<UserMessage>();
-    public virtual ICollection<UserMessage> ReceivedMessages { get; set; } = new List<UserMessage>();
-    public virtual ICollection<Category> Categories { get; set; } = new List<Category>();
-    public virtual ICollection<MessageReport> ReportedMessages { get; set; } = new List<MessageReport>();
-}            if (category != null) return category;
+            if (category != null) return category;
 
             category = new Category { Name = name, UserId = userId };
             context.Categories.Add(category);
@@ -89,56 +60,115 @@ public class AppUser : IdentityUser<int>
             return category;
         }
 
-        var projectCat = await EnsureCategoryAsync("Projeler", melik.Id);
-        var meetingCat = await EnsureCategoryAsync("Toplantılar", melik.Id);
-        var personalCat = await EnsureCategoryAsync("Kişisel", melik.Id);
-        var educationCat = await EnsureCategoryAsync("Eğitim", melik.Id);
-        var financeCat = await EnsureCategoryAsync("Finans", melik.Id);
+        // Documented seed admin account (credentials: admin@ulak.com / Admin123!)
+        var admin = await EnsureUserAsync("Admin", "Kullanıcı", "admin@ulak.com", "Admin123!");
+        if (!await userManager.IsInRoleAsync(admin, "Admin"))
+        {
+            await userManager.AddToRoleAsync(admin, "Admin");
+        }
+
+        // Everything below is generated programmatically from data pools — no hardcoded named people/messages.
+        string[] firstNames = { "Ahmet", "Ayse", "Mehmet", "Fatma", "Ali", "Zeynep", "Mustafa", "Elif", "Huseyin", "Emine", "Hasan", "Hatice", "Ibrahim", "Meryem", "Yusuf", "Busra", "Omer", "Ceren", "Kerem", "Selin" };
+        string[] lastNames = { "Yilmaz", "Kaya", "Demir", "Sahin", "Celik", "Yildiz", "Yildirim", "Ozturk", "Aydin", "Ozdemir", "Arslan", "Dogan", "Kilic", "Aslan", "Cetin" };
+        string[] subjectTemplates =
+        {
+            "Sprint Planlama Notları", "Sunum Taslağı Hakkında", "Haftalık Görev Dağılımı", "Müşteri Geri Bildirimi",
+            "Eğitim Takvimi", "Bütçe Değerlendirmesi", "Doküman Onayı", "Yeni Özellik Önerisi",
+            "Toplantı Özeti", "Test Sonuçları", "Tasarım Güncellemesi", "Takvim Hatırlatması",
+            "Proje Durum Raporu", "İzin Talebi", "Sistem Bakım Bildirimi"
+        };
+        string[] bodyTemplates =
+        {
+            "Merhaba, {0} konusunda güncel durumu paylaşmak istedim. Lütfen incelemeni rica ederim.",
+            "Selam, {0} ile ilgili birkaç notum var, uygun olduğunda görüşelim.",
+            "Merhaba, {0} hakkında geri bildirimlerinizi bekliyorum.",
+            "Merhaba, {0} konusunu bu hafta tamamlamayı planlıyorum.",
+            "Selamlar, {0} ile ilgili toplantıyı yarına erteleyebilir miyiz?"
+        };
+        string[] categoryNames = { "Projeler", "Toplantılar", "Kişisel", "Eğitim", "Finans" };
+
+        const int userCount = 18;
+        var random = new Random(42);
+
+        var users = new List<AppUser>();
+        for (var i = 0; i < userCount; i++)
+        {
+            var firstName = firstNames[i % firstNames.Length];
+            var lastName = lastNames[(i + i / firstNames.Length) % lastNames.Length];
+            var email = $"{firstName.ToLowerInvariant()}.{lastName.ToLowerInvariant()}{i}@ulak.com";
+            var user = await EnsureUserAsync(firstName, lastName, email);
+            users.Add(user);
+        }
+
+        // Everyone who can send/receive seeded mail, including the admin account.
+        var participants = new List<AppUser>(users) { admin };
+
+        var participantCategories = new Dictionary<string, List<Category>>();
+        for (var i = 0; i < participants.Count; i++)
+        {
+            var participant = participants[i];
+            var categoryCount = 2 + (i % 3); // 2-4 categories per participant
+            var categoriesForParticipant = new List<Category>();
+            for (var c = 0; c < categoryCount; c++)
+            {
+                var category = await EnsureCategoryAsync(categoryNames[c % categoryNames.Length], participant.Id);
+                categoriesForParticipant.Add(category);
+            }
+            participantCategories[participant.Id] = categoriesForParticipant;
+        }
 
         if (!await context.UserMessages.AnyAsync())
         {
-            var participants = new[] { ayse, burak, zeynep, emre, elif, deniz, selin };
-            var categories = new[] { projectCat, meetingCat, personalCat, educationCat, financeCat };
-            var subjects = new[]
-            {
-                "Sprint Planlama Notları", "Sunum Taslağı Hakkında", "Haftalık Görev Dağılımı", "Müşteri Geri Bildirimi",
-                "Eğitim Takvimi", "Bütçe Değerlendirmesi", "Doküman Onayı", "Yeni Özellik Önerisi",
-                "Toplantı Özeti", "Test Sonuçları", "Tasarım Güncellemesi", "Takvim Hatırlatması"
-            };
-
+            const int messageCount = 220;
             var generatedMessages = new List<UserMessage>();
-            for (var index = 0; index < 48; index++)
+
+            for (var index = 0; index < messageCount; index++)
             {
-                var sender = participants[index % participants.Length];
-                var isOutgoing = index % 4 == 0;
+                var sender = participants[random.Next(participants.Count)];
+                AppUser receiver;
+                do
+                {
+                    receiver = participants[random.Next(participants.Count)];
+                } while (receiver.Id == sender.Id);
+
+                var subject = subjectTemplates[random.Next(subjectTemplates.Length)];
+                var body = string.Format(bodyTemplates[random.Next(bodyTemplates.Length)], subject);
+                var senderCategories = participantCategories[sender.Id];
+                var category = senderCategories[random.Next(senderCategories.Count)];
+
                 var isDraft = index % 19 == 0;
-                var isTrash = index % 13 == 0 && !isDraft;
+                var isTrashByReceiver = !isDraft && index % 13 == 0;
+                var isReadByReceiver = !isDraft && index % 3 != 0;
+                var isImportant = !isDraft && index % 7 == 0;
 
                 generatedMessages.Add(new UserMessage
                 {
-                    SenderId = isOutgoing ? melik.Id : sender.Id,
-                    ReceiverId = isOutgoing ? sender.Id : melik.Id,
-                    CategoryId = categories[index % categories.Length].Id,
-                    Subject = $"[Test #{index + 1}] {subjects[index % subjects.Length]}",
-                    Body = $"Merhaba, bu {index + 1}. test mesajıdır. Gelen kutusu, filtreleme, sayfalama ve kategori sistemini test etmek amacıyla oluşturulmuştur.",
-                    SendDate = DateTime.Now.AddDays(-index).AddHours(-(index % 8)),
-                    IsRead = index % 3 != 0,
-                    IsImportant = index % 7 == 0,
-                    IsTrash = isTrash,
-                    IsDraft = isDraft
+                    SenderId = sender.Id,
+                    ReceiverId = isDraft ? sender.Id : receiver.Id,
+                    CategoryId = category.Id,
+                    Subject = subject,
+                    Body = body,
+                    SendDate = DateTime.Now.AddDays(-random.Next(0, 60)).AddHours(-random.Next(0, 24)),
+                    IsDraft = isDraft,
+                    IsReadBySender = true,
+                    IsReadByReceiver = isReadByReceiver,
+                    IsImportantBySender = isImportant,
+                    IsImportantByReceiver = isImportant,
+                    IsTrashBySender = false,
+                    IsTrashByReceiver = isTrashByReceiver
                 });
             }
 
             context.UserMessages.AddRange(generatedMessages);
             await context.SaveChangesAsync();
 
-            var reportTarget = generatedMessages.FirstOrDefault(x => x.ReceiverId == melik.Id && !x.IsDraft && !x.IsTrash);
+            var reportTarget = generatedMessages.FirstOrDefault(x => x.ReceiverId == admin.Id && !x.IsDraft && !x.IsTrashByReceiver);
             if (reportTarget != null)
             {
                 context.MessageReports.Add(new MessageReport
                 {
                     UserMessageId = reportTarget.Id,
-                    ReportedByUserId = melik.Id,
+                    ReportedByUserId = admin.Id,
                     Reason = "Uygunsuz kelime kullanımı ve spam bildirimi.",
                     ReportDate = DateTime.Now.AddDays(-1)
                 });

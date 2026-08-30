@@ -4,21 +4,21 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IdentityMail.Web.Controllers
 {
-    // HomeController: Visual Studio'nun "ASP.NET Core MVC Web App" þablonu ile proje 
-    // oluþturulduðunda otomatik olarak gelen varsayýlan (default) controller'dýr.
-    // Genelde ana sayfa (Index), gizlilik sayfasý (Privacy) ve hata sayfasý (Error) için kullanýlýr.
-    // Bu proje "Auth" ve "Message" controller'larýna odaklandýðý için, bu controller þu an 
-    // pek aktif kullanýlmýyor gibi duruyor ama þablonun standart parçasý olduðu için burada kalmýþ.
+    // HomeController: Visual Studio'nun "ASP.NET Core MVC Web App" ï¿½ablonu ile proje 
+    // oluï¿½turulduï¿½unda otomatik olarak gelen varsayï¿½lan (default) controller'dï¿½r.
+    // Genelde ana sayfa (Index), gizlilik sayfasï¿½ (Privacy) ve hata sayfasï¿½ (Error) iï¿½in kullanï¿½lï¿½r.
+    // Bu proje "Auth" ve "Message" controller'larï¿½na odaklandï¿½ï¿½ï¿½ iï¿½in, bu controller ï¿½u an 
+    // pek aktif kullanï¿½lmï¿½yor gibi duruyor ama ï¿½ablonun standart parï¿½asï¿½ olduï¿½u iï¿½in burada kalmï¿½ï¿½.
     public class HomeController : Controller
     {
-        // ILogger<HomeController>: Loglama (kayýt tutma) servisi. 
-        // Uygulama çalýþýrken oluþan bilgi, uyarý veya hata mesajlarýný konsola, dosyaya 
-        // veya baþka bir loglama sistemine yazmak için kullanýlýr.
-        // Bu servis, Program.cs içinde ASP.NET Core tarafýndan otomatik olarak DI (Dependency Injection) 
-        // konteynerine eklenir, biz sadece constructor'da isteyip kullanýrýz.
+        // ILogger<HomeController>: Loglama (kayï¿½t tutma) servisi. 
+        // Uygulama ï¿½alï¿½ï¿½ï¿½rken oluï¿½an bilgi, uyarï¿½ veya hata mesajlarï¿½nï¿½ konsola, dosyaya 
+        // veya baï¿½ka bir loglama sistemine yazmak iï¿½in kullanï¿½lï¿½r.
+        // Bu servis, Program.cs iï¿½inde ASP.NET Core tarafï¿½ndan otomatik olarak DI (Dependency Injection) 
+        // konteynerine eklenir, biz sadece constructor'da isteyip kullanï¿½rï¿½z.
         private readonly ILogger<HomeController> _logger;
 
-        // Constructor Injection: ASP.NET Core, bu controller'ý her oluþturduðunda 
+        // Constructor Injection: ASP.NET Core, bu controller'ï¿½ her oluï¿½turduï¿½unda 
         // ILogger servisini otomatik olarak buraya enjekte eder (DI - Dependency Injection).
         public HomeController(ILogger<HomeController> logger)
         {
@@ -26,35 +26,35 @@ namespace IdentityMail.Web.Controllers
         }
 
         // GET: /Home/Index (veya sadece "/")
-        // Uygulamanýn ana sayfasýný (Views/Home/Index.cshtml) gösterir.
+        // UygulamanÄ±n gerÃ§ek ana sayfasÄ± gelen kutusu olduÄŸu iÃ§in buraya yÃ¶nlendirir.
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Inbox", "Message");
         }
 
         // GET: /Home/Privacy
-        // Gizlilik politikasý sayfasýný (Views/Home/Privacy.cshtml) gösterir.
-        // Þablonla birlikte otomatik gelen standart bir sayfadýr.
+        // Gizlilik politikasï¿½ sayfasï¿½nï¿½ (Views/Home/Privacy.cshtml) gï¿½sterir.
+        // ï¿½ablonla birlikte otomatik gelen standart bir sayfadï¿½r.
         public IActionResult Privacy()
         {
             return View();
         }
 
-        // [ResponseCache(...)]: Bu action'ýn sonucunun tarayýcý veya proxy tarafýndan 
-        // ÖNBELLEÐE ALINMAMASINI (cache'lenmemesini) saðlayan bir attribute.
-        // Duration = 0, NoStore = true, Location = None ? "bu sayfayý asla önbelleðe alma" demektir.
-        // Neden önemli? Çünkü hata sayfasý her seferinde GÜNCEL hata bilgisini göstermeli, 
-        // eski (cache'lenmiþ) bir hata sayfasý gösterilmemeli.
+        // [ResponseCache(...)]: Bu action'ï¿½n sonucunun tarayï¿½cï¿½ veya proxy tarafï¿½ndan 
+        // ï¿½NBELLEï¿½E ALINMAMASINI (cache'lenmemesini) saï¿½layan bir attribute.
+        // Duration = 0, NoStore = true, Location = None ? "bu sayfayï¿½ asla ï¿½nbelleï¿½e alma" demektir.
+        // Neden ï¿½nemli? ï¿½ï¿½nkï¿½ hata sayfasï¿½ her seferinde Gï¿½NCEL hata bilgisini gï¿½stermeli, 
+        // eski (cache'lenmiï¿½) bir hata sayfasï¿½ gï¿½sterilmemeli.
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            // Hata oluþtuðunda kullanýcýya gösterilecek View'e bir ErrorViewModel gönderilir.
-            // RequestId: Hatanýn hangi isteðe (request) ait olduðunu benzersiz þekilde tanýmlayan bir kod.
-            // Activity.Current?.Id: .NET'in daðýtýk izleme (distributed tracing) sistemi varsa oradan alýnan Id.
-            // ?? HttpContext.TraceIdentifier: Activity.Current null ise (yani izleme sistemi aktif deðilse), 
-            // bunun yerine ASP.NET Core'un kendi oluþturduðu istek kimliði kullanýlýr.
-            // Bu RequestId, kullanýcý "hata oluþtu, destek ekibine bu kodu iletin" dediðinde iþe yarar, 
-            // loglarla eþleþtirip hatayý bulmayý kolaylaþtýrýr.
+            // Hata oluï¿½tuï¿½unda kullanï¿½cï¿½ya gï¿½sterilecek View'e bir ErrorViewModel gï¿½nderilir.
+            // RequestId: Hatanï¿½n hangi isteï¿½e (request) ait olduï¿½unu benzersiz ï¿½ekilde tanï¿½mlayan bir kod.
+            // Activity.Current?.Id: .NET'in daï¿½ï¿½tï¿½k izleme (distributed tracing) sistemi varsa oradan alï¿½nan Id.
+            // ?? HttpContext.TraceIdentifier: Activity.Current null ise (yani izleme sistemi aktif deï¿½ilse), 
+            // bunun yerine ASP.NET Core'un kendi oluï¿½turduï¿½u istek kimliï¿½i kullanï¿½lï¿½r.
+            // Bu RequestId, kullanï¿½cï¿½ "hata oluï¿½tu, destek ekibine bu kodu iletin" dediï¿½inde iï¿½e yarar, 
+            // loglarla eï¿½leï¿½tirip hatayï¿½ bulmayï¿½ kolaylaï¿½tï¿½rï¿½r.
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }

@@ -13,6 +13,8 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
     public DbSet<UserMessage> UserMessages => Set<UserMessage>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<MessageReport> MessageReports => Set<MessageReport>();
+    public DbSet<MessageAttachment> MessageAttachments => Set<MessageAttachment>();
+    public DbSet<BlockedUser> BlockedUsers => Set<BlockedUser>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -54,6 +56,29 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, string>
             entity.HasOne(r => r.ReportedByUser)
                   .WithMany(u => u.ReportedMessages)
                   .HasForeignKey(r => r.ReportedByUserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<MessageAttachment>(entity =>
+        {
+            entity.HasOne(a => a.UserMessage)
+                  .WithMany(m => m.Attachments)
+                  .HasForeignKey(a => a.UserMessageId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<BlockedUser>(entity =>
+        {
+            entity.HasIndex(b => new { b.BlockerId, b.BlockedId }).IsUnique();
+
+            entity.HasOne(b => b.Blocker)
+                  .WithMany()
+                  .HasForeignKey(b => b.BlockerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(b => b.Blocked)
+                  .WithMany()
+                  .HasForeignKey(b => b.BlockedId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
     }

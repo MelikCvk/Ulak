@@ -14,12 +14,14 @@ public class AdminController : Controller
     private readonly AppDbContext _context;
     private readonly UserManager<AppUser> _userManager;
     private readonly RoleManager<AppRole> _roleManager;
+    private readonly IWebHostEnvironment _env;
 
-    public AdminController(AppDbContext context, UserManager<AppUser> userManager, RoleManager<AppRole> roleManager)
+    public AdminController(AppDbContext context, UserManager<AppUser> userManager, RoleManager<AppRole> roleManager, IWebHostEnvironment env)
     {
         _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _env = env;
     }
 
     public async Task<IActionResult> Index()
@@ -31,8 +33,8 @@ public class AdminController : Controller
             ActiveUsers = await _userManager.Users.CountAsync(x => x.IsActive),
             TotalMessages = await _context.UserMessages.CountAsync(),
             TodayMessages = await _context.UserMessages.CountAsync(x => x.SendDate >= today),
-            UnreadMessages = await _context.UserMessages.CountAsync(x => !x.IsRead),
-            TrashMessages = await _context.UserMessages.CountAsync(x => x.IsTrash),
+            UnreadMessages = await _context.UserMessages.CountAsync(x => !x.IsDraft && !x.IsReadByReceiver),
+            TrashMessages = await _context.UserMessages.CountAsync(x => x.IsTrashBySender || x.IsTrashByReceiver),
             TopSenders = await _context.UserMessages
                 .GroupBy(x => new { x.Sender.FirstName, x.Sender.LastName, x.Sender.Email })
                 .Select(g => new TopSenderViewModel
@@ -85,6 +87,12 @@ public class AdminController : Controller
     [HttpPost]
     public async Task<IActionResult> ToggleUserStatus(string userId)
     {
+        if (userId == _userManager.GetUserId(User))
+        {
+            TempData["Success"] = "Kendi hesabınızı pasifleştiremezsiniz.";
+            return RedirectToAction("Users");
+        }
+
         var user = await _userManager.FindByIdAsync(userId);
         if (user == null) return NotFound();
 
@@ -99,6 +107,19 @@ public class AdminController : Controller
     {
         var user = await _userManager.FindByIdAsync(userId);
         if (user == null) return NotFound();
+
+        if (!await _roleManager.RoleExistsAsync(roleName))
+        {
+            TempData["Success"] = "Geçersiz rol.";
+            return RedirectToAction("Users");
+        }
+
+        var currentAdminId = _userManager.GetUserId(User);
+        if (userId == currentAdminId && roleName != "Admin")
+        {
+            TempData["Success"] = "Kendi admin rolünüzü kaldıramazsınız.";
+            return RedirectToAction("Users");
+        }
 
         var currentRoles = await _userManager.GetRolesAsync(user);
         await _userManager.RemoveFromRolesAsync(user, currentRoles);
@@ -122,9 +143,20 @@ public class AdminController : Controller
     [HttpPost]
     public async Task<IActionResult> DeleteReportedMessage(int id)
     {
-        var msg = await _context.UserMessages.FindAsync(id);
+        var msg = await _context.UserMessages.Include(x => x.Attachments).FirstOrDefaultAsync(x => x.Id == id);
         if (msg != null)
         {
+            var storageRoot = Path.Combine(_env.ContentRootPath, "App_Data", "message-attachments");
+            foreach (var attachment in msg.Attachments)
+            {
+                var path = Path.Combine(storageRoot, attachment.StoredFileName);
+                if (System.IO.File.Exists(path))
+                {
+                    try { System.IO.File.Delete(path); }
+                    catch { /* best-effort cleanup */ }
+                }
+            }
+
             _context.UserMessages.Remove(msg);
             await _context.SaveChangesAsync();
             TempData["Success"] = "Şikayet edilen mesaj kalıcı olarak silindi.";

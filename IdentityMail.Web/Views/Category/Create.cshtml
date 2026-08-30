@@ -1,28 +1,25 @@
-﻿@model IdentityMail.Web.DTOs.CategoryDtos.CategoryDto
+@model IdentityMail.Web.DTOs.CategoryDtos.CategoryDto
 @{
     ViewData["Title"] = "Yeni Kategori";
 }
 
-<div class="page-header">
-    <h2>Yeni Kategori</h2>
-    <p>Mesajlarınızı sınıflandırmak için yeni bir kategori oluşturun.</p>
-</div>
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width:480px;">
+    <h4 class="fw-bold text-body-emphasis mb-4"><i class="bi bi-bookmark-plus-fill text-info me-2"></i> Yeni Kategori</h4>
 
-<div class="compose-panel" style="max-width:480px;">
     <form method="post" asp-action="Create">
-        <div asp-validation-summary="All"></div>
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
 
-        <div class="compose-field">
-            <label asp-for="Name">Kategori Adı</label>
-            <input type="text" asp-for="Name" class="form-control" required placeholder="örn. Faturalar" />
-            <span asp-validation-for="Name" class="text-danger"></span>
+        <div class="mb-4">
+            <label asp-for="Name" class="form-label small fw-bold">Kategori Adı</label>
+            <input type="text" asp-for="Name" class="form-control rounded-3" placeholder="örn. Faturalar" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
         </div>
 
-        <div class="compose-actions">
-            <button type="submit" class="btn btn-primary">
-                <span class="material-symbols-outlined">check</span>Kaydet
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary rounded-3 px-4">
+                <i class="bi bi-check-lg me-1"></i> Kaydet
             </button>
-            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-4">Vazgeç</a>
         </div>
     </form>
 </div>

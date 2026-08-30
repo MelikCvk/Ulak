@@ -1,45 +1,49 @@
-﻿@model UserMessage
+@model UserMessage
 @{
     Layout = "_Layout";
     ViewData["Title"] = Model.Subject;
+    string currentUserId = ViewBag.CurrentUserId;
+    bool isTrash = Model.IsTrashFor(currentUserId);
+    bool isRead = Model.IsReadFor(Model.ReceiverId);
+    string otherPartyId = ViewBag.OtherPartyId;
+    bool otherPartyBlocked = ViewBag.OtherPartyBlocked;
+    var senderInitials = $"{(Model.Sender?.FirstName.Length > 0 ? Model.Sender.FirstName[0] : '?')}{(Model.Sender?.LastName.Length > 0 ? Model.Sender.LastName[0] : '?')}";
 }
 
 <div class="card border-0 shadow-sm rounded-4 p-4">
-    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
-        <div>
-            <h4 class="fw-bold text-dark mb-1">@Model.Subject</h4>
-            <div class="d-flex align-items-center gap-2">
-                @if (Model.Category != null)
-                {
-                    <span class="badge bg-info text-dark rounded-pill">@Model.Category.Name</span>
-                }
-                <span class="text-muted small">@Model.SendDate.ToString("f")</span>
-            </div>
-        </div>
-        <div class="d-flex gap-2">
-            @if (!Model.IsTrash)
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <a asp-action="@(isTrash ? "Trash" : "Inbox")" class="btn btn-sm btn-light rounded-circle" title="Geri Dön" style="width:34px; height:34px;">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div class="d-flex gap-1">
+            @if (!isTrash)
             {
-                <a asp-action="Compose" asp-route-replyToId="@Model.Id" class="btn btn-outline-primary btn-sm rounded-3">
-                    <i class="bi bi-reply-fill"></i> Yanıtla
-                </a>
                 <form asp-action="MoveToTrash" asp-route-id="@Model.Id" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-3" title="Çöpe Taşı">
+                    <button type="submit" class="btn btn-sm btn-light rounded-circle" title="Çöpe Taşı" style="width:34px; height:34px;">
                         <i class="bi bi-trash"></i>
                     </button>
                 </form>
-                <button type="button" class="btn btn-outline-warning btn-sm rounded-3" data-bs-toggle="modal" data-bs-target="#reportModal" title="Şikayet Et">
+                <button type="button" class="btn btn-sm btn-light rounded-circle" data-bs-toggle="modal" data-bs-target="#reportModal" title="Şikayet Et" style="width:34px; height:34px;">
                     <i class="bi bi-flag"></i>
                 </button>
+                @if (otherPartyId != currentUserId)
+                {
+                    <form asp-controller="Block" asp-action="@(otherPartyBlocked ? "Unblock" : "Block")" asp-route-userId="@otherPartyId" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-light rounded-circle" title="@(otherPartyBlocked ? "Engeli Kaldır" : "Kullanıcıyı Engelle")" style="width:34px; height:34px;">
+                            <i class="bi @(otherPartyBlocked ? "bi-person-check" : "bi-person-x")"></i>
+                        </button>
+                    </form>
+                }
             }
             else
             {
                 <form asp-action="Restore" asp-route-id="@Model.Id" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-outline-success btn-sm rounded-3">
+                    <button type="submit" class="btn btn-sm btn-outline-success rounded-3">
                         <i class="bi bi-arrow-counterclockwise"></i> Geri Yükle
                     </button>
                 </form>
                 <form asp-action="DeletePermanently" asp-route-id="@Model.Id" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-danger btn-sm rounded-3">
+                    <button type="submit" class="btn btn-sm btn-danger rounded-3">
                         <i class="bi bi-x-circle"></i> Kalıcı Olarak Sil
                     </button>
                 </form>
@@ -47,30 +51,66 @@
         </div>
     </div>
 
-    <div class="row mb-4 bg-light rounded-3 p-3 g-2 align-items-center">
-        <div class="col-md-6">
-            <span class="text-muted small d-block">Gönderen:</span>
-            <span class="fw-bold">@Model.Sender?.FullName</span> <span class="text-muted small">&lt;@Model.Sender?.Email&gt;</span>
+    <h4 class="fw-bold text-body-emphasis mb-2">@Model.Subject</h4>
+    @if (Model.Category != null)
+    {
+        <div class="mb-3">
+            <span class="badge bg-info-subtle text-info-emphasis rounded-pill">@Model.Category.Name</span>
         </div>
-        <div class="col-md-6 text-md-end">
-            <span class="text-muted small d-block">Alıcı:</span>
-            <span class="fw-bold">@Model.Receiver?.FullName</span> <span class="text-muted small">&lt;@Model.Receiver?.Email&gt;</span>
-            <div class="mt-1">
-                @if (Model.IsRead)
-                {
-                    <span class="badge bg-success-subtle text-success border border-success-subtle small"><i class="bi bi-check2-all"></i> Okundu</span>
-                }
-                else
-                {
-                    <span class="badge bg-secondary-subtle text-secondary small"><i class="bi bi-check2"></i> Okunmadı</span>
-                }
+    }
+
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 border-bottom pb-3 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <div class="avatar-circle" style="width:42px; height:42px; font-size:0.85rem;">@senderInitials</div>
+            <div>
+                <div>
+                    <span class="fw-semibold">@Model.Sender?.FullName</span>
+                    <span class="text-muted small">&lt;@Model.Sender?.Email&gt;</span>
+                </div>
+                <div class="text-muted small">Kime: @Model.Receiver?.FullName</div>
             </div>
+        </div>
+        <div class="text-end">
+            <div class="text-muted small mb-1">@Model.SendDate.ToString("d MMM yyyy, HH:mm")</div>
+            @if (isRead)
+            {
+                <span class="badge bg-success-subtle text-success border border-success-subtle small"><i class="bi bi-check2-all"></i> Okundu</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary-subtle text-secondary small"><i class="bi bi-check2"></i> Okunmadı</span>
+            }
         </div>
     </div>
 
-    <div class="message-body py-3" style="min-height: 200px; white-space: pre-wrap; font-size: 1.05rem; line-height: 1.6;">
-        @Model.Body
+    <div class="message-body pb-3" style="min-height: 200px; font-size: 1.05rem; line-height: 1.7;">
+        @Html.Raw(Model.Body)
     </div>
+
+    @if (Model.Attachments.Any())
+    {
+        <div class="border-top pt-3 mt-2">
+            <span class="text-muted small fw-bold d-block mb-2"><i class="bi bi-paperclip"></i> Ekler (@Model.Attachments.Count)</span>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var attachment in Model.Attachments)
+                {
+                    <a asp-action="DownloadAttachment" asp-route-attachmentId="@attachment.Id" class="btn btn-sm btn-outline-secondary rounded-3">
+                        <i class="bi bi-file-earmark-arrow-down me-1"></i> @attachment.FileName
+                        <span class="text-muted small">(@((attachment.FileSizeBytes / 1024.0).ToString("0.#")) KB)</span>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+
+    @if (!isTrash)
+    {
+        <div class="border-top pt-3 mt-3">
+            <a asp-action="Compose" asp-route-replyToId="@Model.Id" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="bi bi-reply-fill me-1"></i> Yanıtla
+            </a>
+        </div>
+    }
 </div>
 
 <div class="modal fade" id="reportModal" tabindex="-1">

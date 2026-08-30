@@ -5,7 +5,7 @@
 }
 
 <div class="card border-0 shadow-sm rounded-4 p-4">
-    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-people text-danger me-2"></i> Kullanıcı ve Rol Yönetimi</h4>
+    <h4 class="fw-bold text-body-emphasis mb-4"><i class="bi bi-people text-danger me-2"></i> Kullanıcı ve Rol Yönetimi</h4>
 
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -22,8 +22,15 @@
             <tbody>
                 @foreach (var user in Model)
                 {
+                    var parts = user.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    var initials = string.Concat(parts.Take(2).Select(p => p[0]));
                     <tr>
-                        <td class="fw-bold">@user.FullName</td>
+                        <td class="fw-bold">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-circle" style="width:32px; height:32px; font-size:0.7rem;">@initials</div>
+                                @user.FullName
+                            </div>
+                        </td>
                         <td>@user.Email</td>
                         <td>
                             @foreach (var role in user.Roles)

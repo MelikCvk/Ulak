@@ -1,6 +1,6 @@
-﻿namespace IdentityMail.Web.Services;
+namespace IdentityMail.Web.Services;
 
 public interface IEmailService
 {
-    Task SendEmailAsync(string toEmail, string subject, string body, bool isHtml = true);
+    Task<bool> SendEmailAsync(string toEmail, string subject, string body, bool isHtml = true);
 }

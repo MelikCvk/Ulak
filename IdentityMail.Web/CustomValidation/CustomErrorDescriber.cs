@@ -18,4 +18,10 @@ public class CustomErrorDescriber : IdentityErrorDescriber
 
     public override IdentityError PasswordRequiresNonAlphanumeric() =>
         new() { Code = nameof(PasswordRequiresNonAlphanumeric), Description = "Şifreniz en az bir özel karakter içermelidir." };
+
+    public override IdentityError PasswordRequiresUpper() =>
+        new() { Code = nameof(PasswordRequiresUpper), Description = "Şifreniz en az bir büyük harf içermelidir." };
+
+    public override IdentityError PasswordRequiresLower() =>
+        new() { Code = nameof(PasswordRequiresLower), Description = "Şifreniz en az bir küçük harf içermelidir." };
 }

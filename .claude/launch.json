@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ulak-web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "IdentityMail.Web", "--launch-profile", "http"],
+      "port": 5232
+    }
+  ]
+}

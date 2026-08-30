@@ -5,7 +5,7 @@
 }
 
 <div class="card border-0 shadow-sm rounded-4 p-4">
-    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-person-gear text-primary me-2"></i> Profil Bilgilerini Güncelle</h4>
+    <h4 class="fw-bold text-body-emphasis mb-4"><i class="bi bi-person-gear text-primary me-2"></i> Profil Bilgilerini Güncelle</h4>
 
     <form asp-action="Index" method="post" enctype="multipart/form-data">
         <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
@@ -42,9 +42,15 @@
 
         <div class="mb-4">
             <label class="form-label small fw-bold">E-posta Adresi (Değiştirilemez)</label>
-            <input value="@Model.Email" class="form-control rounded-3 bg-light" readonly />
+            <input value="@Model.Email" class="form-control rounded-3 bg-body-secondary" readonly />
         </div>
 
         <button type="submit" class="btn btn-primary px-5 rounded-3 fw-bold shadow-sm">Kaydet</button>
     </form>
+
+    <div class="border-top pt-3 mt-4">
+        <a asp-controller="Block" asp-action="Index" class="small text-decoration-none">
+            <i class="bi bi-person-x me-1"></i> Engellenen Kullanıcıları Yönet
+        </a>
+    </div>
 </div>

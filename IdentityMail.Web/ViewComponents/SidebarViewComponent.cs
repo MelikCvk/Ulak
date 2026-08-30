@@ -22,7 +22,7 @@ public class SidebarViewComponent : ViewComponent
         var userId = _userManager.GetUserId(Request.HttpContext.User);
         if (string.IsNullOrEmpty(userId)) return Content("");
 
-        var unreadCount = await _context.UserMessages.CountAsync(x => x.ReceiverId == userId && !x.IsRead && !x.IsTrash && !x.IsDraft);
+        var unreadCount = await _context.UserMessages.CountAsync(x => x.ReceiverId == userId && !x.IsReadByReceiver && !x.IsTrashByReceiver && !x.IsDraft);
         var categories = await _context.Categories.Where(x => x.UserId == userId).ToListAsync();
 
         ViewBag.UnreadCount = unreadCount;
