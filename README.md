@@ -64,12 +64,29 @@ Veri tabanı tarafı tamamen **Entity Framework Core (Code-First)** ile yönetil
 
 ## 📸 Proje Ekran Görüntüleri
 
-> Ekran görüntüleri bu bölüme eklenecektir. Kendi görüntülerinizi eklemek için `screenshots/` klasörü oluşturup görselleri buraya bağlayabilirsiniz, örneğin:
-> ```markdown
-> <p align="center"><img src="screenshots/giris.png" width="100%"></p>
-> <p align="center"><img src="screenshots/gelen-kutusu.png" width="100%"></p>
-> <p align="center"><img src="screenshots/admin-panel.png" width="100%"></p>
-> ```
+### 🔑 Kimlik Doğrulama
+<p align="center"><img src="screenshots/1_Login.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/2_LoginUnuttum.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/3_LoginKayıt.jpg" width="100%"></p>
+
+### 📬 Mesajlaşma
+<p align="center"><img src="screenshots/4_GelenKutusu.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/4_GelenKutusuDetay.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/5_Gönderilenler.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/5_GönderilenlerDetay.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/6_ÖnemliMesajlar.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/7_Taslaklar.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/8_ÇöpKutusu.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/9_Kategorilerim.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/10_KategoriEkle.jpg" width="100%"></p>
+
+### 🛡️ Yönetim Paneli
+<p align="center"><img src="screenshots/11_İstasitikPaneli.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/12_KullanıcıYönetimi.jpg" width="100%"></p>
+<p align="center"><img src="screenshots/13_ŞikayetHavuzu.jpg" width="100%"></p>
+
+### 🎨 Karanlık Mod
+<p align="center"><img src="screenshots/14_KaranlıkMod.jpg" width="100%"></p>
 
 ---
 

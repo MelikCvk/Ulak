@@ -86,6 +86,26 @@ public class MessageController : Controller
         return View("MessageList", await ApplyFiltersAndPagination(query, filter));
     }
 
+    public async Task<IActionResult> ByCategory(int id, MessageListViewModel filter)
+    {
+        var category = await _context.Categories.FirstOrDefaultAsync(x => x.Id == id && x.UserId == CurrentUserId);
+        if (category == null) return NotFound();
+
+        filter.CurrentBox = "Category";
+        filter.CategoryId = id;
+        filter.BoxTitleOverride = category.Name;
+
+        var query = _context.UserMessages
+            .Include(x => x.Sender)
+            .Include(x => x.Receiver)
+            .Include(x => x.Category)
+            .Where(x => x.CategoryId == id && !x.IsDraft &&
+                ((x.ReceiverId == CurrentUserId && !x.IsTrashByReceiver) ||
+                 (x.SenderId == CurrentUserId && !x.IsTrashBySender)));
+
+        return View("MessageList", await ApplyFiltersAndPagination(query, filter));
+    }
+
     public async Task<IActionResult> Detail(int id)
     {
         var message = await _context.UserMessages

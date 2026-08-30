@@ -5,9 +5,15 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
+    var currentRouteId = ViewContext.RouteData.Values["id"]?.ToString();
+
     string LinkClass(string controller, string action) =>
         "list-group-item list-group-item-action sidebar-link py-2 px-3 border-0"
         + (string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? " active" : "");
+
+    string CategoryLinkClass(int categoryId) =>
+        "list-group-item list-group-item-action sidebar-link py-2 px-3 border-0 small"
+        + (string.Equals(currentController, "Message", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "ByCategory", StringComparison.OrdinalIgnoreCase) && currentRouteId == categoryId.ToString() ? " active" : "");
 }
 
 <div class="d-grid mb-3">
@@ -54,8 +60,8 @@
         }
         @foreach (var cat in categories)
         {
-            <a asp-controller="Message" asp-action="Inbox" asp-route-categoryId="@cat.Id" class="list-group-item list-group-item-action sidebar-link py-2 px-3 border-0 small">
-                <i class="bi bi-bookmark-fill text-info me-2"></i> @cat.Name
+            <a asp-controller="Message" asp-action="ByCategory" asp-route-id="@cat.Id" class="@CategoryLinkClass(cat.Id)">
+                <i class="bi bi-bookmark-fill text-warning me-2"></i> @cat.Name
             </a>
         }
     </div>

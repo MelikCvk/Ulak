@@ -2,7 +2,7 @@
 @using IdentityMail.Web.Helpers
 @{
     Layout = "_Layout";
-    string boxTitle = Model.CurrentBox switch
+    string boxTitle = Model.BoxTitleOverride ?? Model.CurrentBox switch
     {
         "Inbox" => "Gelen Kutusu",
         "Sendbox" => "Gönderilenler",
@@ -97,7 +97,8 @@
                         var isUnread = !msg.IsReadFor(Model.CurrentUserId) && Model.CurrentBox == "Inbox";
                         var isImportant = msg.IsImportantFor(Model.CurrentUserId);
                         var preview = HtmlContentUtils.StripTags(msg.Body);
-                        var otherParty = (Model.CurrentBox == "Sendbox" || Model.CurrentBox == "Drafts") ? msg.Receiver : msg.Sender;
+                        var iAmSender = msg.SenderId == Model.CurrentUserId;
+                        var otherParty = iAmSender ? msg.Receiver : msg.Sender;
                         var initials = $"{(otherParty?.FirstName.Length > 0 ? otherParty.FirstName[0] : '?')}{(otherParty?.LastName.Length > 0 ? otherParty.LastName[0] : '?')}";
                         <tr class="@(isUnread ? "table-light fw-bold" : "")">
                             <td style="width: 30px;" class="ps-3">
@@ -115,7 +116,7 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="avatar-circle" style="width:30px; height:30px; font-size:0.7rem;">@initials</div>
                                     <span class="text-truncate">
-                                        @if (Model.CurrentBox == "Sendbox" || Model.CurrentBox == "Drafts")
+                                        @if (iAmSender)
                                         {
                                             <text>Alıcı: @otherParty?.FullName</text>
                                         }
@@ -147,7 +148,7 @@
                             <td style="width: 130px;">
                                 @if (msg.Category != null)
                                 {
-                                    <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2">@msg.Category.Name</span>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2">@msg.Category.Name</span>
                                 }
                             </td>
                             <td style="width: 140px;" class="text-end pe-3 small text-muted">

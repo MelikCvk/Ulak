@@ -21,6 +21,7 @@ public class MessageListViewModel
     public string CurrentBox { get; set; } = "Inbox";
     public List<Category> Categories { get; set; } = new();
     public string CurrentUserId { get; set; } = string.Empty;
+    public string? BoxTitleOverride { get; set; }
 }
 
 public class SendMessageViewModel

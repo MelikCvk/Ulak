@@ -28,16 +28,16 @@
                 --app-bg: #f4f6f9;
                 --app-surface: #ffffff;
                 --app-text: #334155;
-                --ulak-brand: #534AB7;
-                --ulak-brand-dark: #26215C;
-                --ulak-brand-light: #AFA9EC;
-                --ulak-brand-subtle: #EEEDFE;
+                --ulak-brand: #D85A30;
+                --ulak-brand-dark: #712B13;
+                --ulak-brand-light: #F0997B;
+                --ulak-brand-subtle: #FAECE7;
 
-                --bs-primary: #534AB7;
-                --bs-primary-rgb: 83, 74, 183;
-                --bs-primary-text-emphasis: #26215C;
-                --bs-primary-bg-subtle: #EEEDFE;
-                --bs-primary-border-subtle: #AFA9EC;
+                --bs-primary: #D85A30;
+                --bs-primary-rgb: 216, 90, 48;
+                --bs-primary-text-emphasis: #712B13;
+                --bs-primary-bg-subtle: #FAECE7;
+                --bs-primary-border-subtle: #F0997B;
             }
 
             [data-bs-theme="dark"] {
@@ -45,17 +45,23 @@
                 --app-surface: #1e293b;
                 --app-text: #e2e8f0;
 
-                --bs-primary: #AFA9EC;
-                --bs-primary-rgb: 175, 169, 236;
-                --bs-primary-text-emphasis: #CECBF6;
-                --bs-primary-bg-subtle: #3C3489;
-                --bs-primary-border-subtle: #534AB7;
+                --bs-primary: #F0997B;
+                --bs-primary-rgb: 240, 153, 123;
+                --bs-primary-text-emphasis: #F5C4B3;
+                --bs-primary-bg-subtle: #712B13;
+                --bs-primary-border-subtle: #D85A30;
             }
 
             body {
                 font-family: 'Plus Jakarta Sans', sans-serif;
                 background-color: var(--app-bg);
                 color: var(--app-text);
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%23D85A30' fill-opacity='0.18'/%3E%3C/svg%3E");
+                background-repeat: repeat;
+            }
+
+            [data-bs-theme="dark"] body {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%23F0997B' fill-opacity='0.12'/%3E%3C/svg%3E");
             }
 
             .navbar-custom {
@@ -86,7 +92,7 @@
 
             [data-bs-theme="dark"] .avatar-circle {
                 background-color: var(--ulak-brand);
-                color: #EEEDFE;
+                color: #FAECE7;
             }
 
             .main-container {
@@ -100,25 +106,25 @@
             }
 
             .btn-primary {
-                --bs-btn-bg: #534AB7;
-                --bs-btn-border-color: #534AB7;
-                --bs-btn-hover-bg: #443c9c;
-                --bs-btn-hover-border-color: #403891;
-                --bs-btn-active-bg: #403891;
-                --bs-btn-active-border-color: #3c3486;
-                --bs-btn-disabled-bg: #534AB7;
-                --bs-btn-disabled-border-color: #534AB7;
-                --bs-btn-focus-shadow-rgb: 83, 74, 183;
+                --bs-btn-bg: #D85A30;
+                --bs-btn-border-color: #D85A30;
+                --bs-btn-hover-bg: #b84b26;
+                --bs-btn-hover-border-color: #ac4623;
+                --bs-btn-active-bg: #ac4623;
+                --bs-btn-active-border-color: #9f4020;
+                --bs-btn-disabled-bg: #D85A30;
+                --bs-btn-disabled-border-color: #D85A30;
+                --bs-btn-focus-shadow-rgb: 216, 90, 48;
             }
 
             .btn-outline-primary {
-                --bs-btn-color: #534AB7;
-                --bs-btn-border-color: #534AB7;
-                --bs-btn-hover-bg: #534AB7;
-                --bs-btn-hover-border-color: #534AB7;
-                --bs-btn-active-bg: #443c9c;
-                --bs-btn-active-border-color: #403891;
-                --bs-btn-focus-shadow-rgb: 83, 74, 183;
+                --bs-btn-color: #D85A30;
+                --bs-btn-border-color: #D85A30;
+                --bs-btn-hover-bg: #D85A30;
+                --bs-btn-hover-border-color: #D85A30;
+                --bs-btn-active-bg: #b84b26;
+                --bs-btn-active-border-color: #ac4623;
+                --bs-btn-focus-shadow-rgb: 216, 90, 48;
             }
 
             .sidebar-link {
@@ -143,22 +149,38 @@
 
             .auth-brand-panel {
                 flex: 0 0 42%;
-                background: var(--ulak-brand-dark);
-                color: #fff;
+                background: #FAEEDA;
+                color: #4A1B0C;
                 padding: 3rem 2.5rem;
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .auth-brand-panel .brand-route {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0.55;
+                pointer-events: none;
+            }
+
+            .auth-brand-panel > * {
+                position: relative;
             }
 
             .auth-brand-panel .tagline {
                 font-size: 1.5rem;
                 font-weight: 600;
                 line-height: 1.4;
+                color: #4A1B0C;
             }
 
             .auth-brand-panel .subtagline {
-                color: var(--ulak-brand-light);
+                color: #993C1D;
                 font-size: 0.95rem;
             }
 
@@ -259,18 +281,23 @@
     {
         <div class="auth-shell">
             <div class="auth-brand-panel">
+                <svg class="brand-route" viewBox="0 0 260 340" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M -10 260 Q 60 220 90 180 T 180 90 T 270 40" fill="none" stroke="#EF9F27" stroke-width="2" stroke-dasharray="1 10" stroke-linecap="round" />
+                    <circle cx="-10" cy="260" r="4" fill="#D85A30" />
+                    <circle cx="270" cy="40" r="4" fill="#D85A30" />
+                </svg>
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-send-fill fs-4"></i>
                     <span class="fs-5 fw-bold">Ulak</span>
                 </div>
                 <div>
-                    <p class="tagline mb-2">Mesajların güvenle yolda.</p>
-                    <p class="subtagline mb-0">Kurum içi yazışma, tek çatı altında.</p>
+                    <p class="tagline mb-2">Her mesaj bir yolculuk.</p>
+                    <p class="subtagline mb-0">Güvenle yazış, izini bırakma.</p>
                 </div>
                 <div class="d-flex gap-2">
-                    <span style="width:24px; height:4px; border-radius:2px; background:#fff;"></span>
-                    <span style="width:8px; height:4px; border-radius:2px; background:var(--ulak-brand);"></span>
-                    <span style="width:8px; height:4px; border-radius:2px; background:var(--ulak-brand);"></span>
+                    <span style="width:24px; height:4px; border-radius:2px; background:#D85A30;"></span>
+                    <span style="width:8px; height:4px; border-radius:2px; background:#F0997B;"></span>
+                    <span style="width:8px; height:4px; border-radius:2px; background:#F0997B;"></span>
                 </div>
             </div>
             <div class="auth-form-panel">
