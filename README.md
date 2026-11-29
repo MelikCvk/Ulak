@@ -2,6 +2,8 @@
 
 # 📮 Ulak
 
+[English documentation](README.en.md) · [Katkıda bulunma](CONTRIBUTING.md) · [Güvenlik politikası](SECURITY.md)
+
 ### ASP.NET Core MVC ile geliştirilmiş, güvenli ve tam donanımlı **kurum içi mesajlaşma (mail)** web uygulaması
 
 [![MyAcademy](https://img.shields.io/badge/MyAcademy-2.%20Proje-D85A30?style=for-the-badge)]()
