@@ -1,6 +1,8 @@
 using IdentityMail.Web.Helpers;
 using Microsoft.AspNetCore.Http;
 
+using Xunit;
+
 namespace IdentityMail.Tests.Helpers;
 
 public class FileUploadValidatorTests
