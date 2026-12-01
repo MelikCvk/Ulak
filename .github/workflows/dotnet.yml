@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -25,8 +25,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore dependencies
-        run: dotnet restore IdentityMail.Web/IdentityMail.Web.csproj
+      - name: Restore test project
+        run: dotnet restore IdentityMail.Tests/IdentityMail.Tests.csproj
 
-      - name: Build
-        run: dotnet build IdentityMail.Web/IdentityMail.Web.csproj --configuration Release --no-restore
+      - name: Run unit tests
+        run: dotnet test IdentityMail.Tests/IdentityMail.Tests.csproj --configuration Release --no-restore
