@@ -1,0 +1,32 @@
+name: .NET 10 CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dotnet-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore IdentityMail.Web/IdentityMail.Web.csproj
+
+      - name: Build
+        run: dotnet build IdentityMail.Web/IdentityMail.Web.csproj --configuration Release --no-restore
