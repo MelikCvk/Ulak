@@ -1,5 +1,7 @@
 using IdentityMail.Web.Helpers;
 
+using Xunit;
+
 namespace IdentityMail.Tests.Helpers;
 
 public class HtmlContentUtilsTests
